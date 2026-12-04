@@ -308,6 +308,18 @@ input::placeholder,textarea::placeholder{color:#6e6e73}
 #cloudgate .cg button{background:var(--acc);color:#fff;border-radius:var(--rs);min-height:50px}
 #cloudgate .cg button.alt{background:var(--card2);color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.btn{transition:none}}
+/* v0.28.1: reparații de aspect */
+.seg{overflow-x:auto;scrollbar-width:none}.seg::-webkit-scrollbar{display:none}
+.seg .chip{flex:1 1 0;min-width:min-content;white-space:normal;text-align:center}
+.chips .chip{flex:none;white-space:nowrap}
+.row:has(>.grow>label){align-items:flex-end}
+.row>.grow>label:first-child{margin-top:0}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:flex;align-items:center;text-align:left;line-height:normal}
+input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left;margin:0}
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not(.sw),select{height:3.125rem;min-height:0}
+select{-webkit-appearance:none;appearance:none;padding-right:38px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%2398989f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 9.5l4-4 4 4M8 14.5l4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:20px}
+select[multiple]{height:auto;background-image:none}
+
 /* ---- aplicație instalată: zone sigure (notch, bara de jos), fără selecție/zoom accidental ---- */
 header.top{padding-top:calc(10px + env(safe-area-inset-top));padding-left:calc(14px + env(safe-area-inset-left));padding-right:calc(14px + env(safe-area-inset-right))}
 body{padding-bottom:env(safe-area-inset-bottom);-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
@@ -355,7 +367,7 @@ function accRes(r,okMsg){
 }
 function deny(){toast('Nu ai drept pentru această acțiune.',true);}
 function toast(m,bad){var t=document.createElement('div');t.textContent=m;if(bad)t.className='bad';$('toast').appendChild(t);setTimeout(function(){t.remove();},bad?4200:2400);}
-var VERSION='v0.28.0',SCHEMA=9;
+var VERSION='v0.28.1',SCHEMA=9;
 /* ---------- v0.28: iconițe simple (stil Apple / SF Symbols), în locul emoji-urilor colorate ---------- */
 var UIC={
  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
@@ -1241,7 +1253,7 @@ function notifView(){
   var h=back()+'<h2>Notificări</h2>'+pushCard()+'<button class="btn block" style="margin-bottom:10px;display:flex;align-items:center;gap:8px" onclick="A.nSettings()"><span>⚙️</span><span class="grow" style="text-align:left">Setări notificări</span><span class="pill'+(on===ks.length?' ok':'')+'">'+on+' / '+ks.length+' pornite</span></button>';
   var l=myNotifs(),F=UI.nFilter||'all';
   var gs=NGROUPS.filter(function(g){return l.some(function(n){return g.k.indexOf(n.type)>=0;});});
-  if(gs.length>1)h+='<div class="seg" style="flex-wrap:wrap"><div class="chip '+(F==='all'?'on':'')+'" onclick="A.nFilter(\'all\')">Toate</div>'+gs.map(function(g){return '<div class="chip '+(F===g.id?'on':'')+'" onclick="A.nFilter(\''+g.id+'\')">'+g.i+' '+g.t+'</div>';}).join('')+'</div>';
+  if(gs.length>1)h+='<div class="chips"><div class="chip '+(F==='all'?'on':'')+'" onclick="A.nFilter(\'all\')">Toate</div>'+gs.map(function(g){return '<div class="chip '+(F===g.id?'on':'')+'" onclick="A.nFilter(\''+g.id+'\')">'+g.i+' '+g.t+'</div>';}).join('')+'</div>';
   var G=NGROUPS.filter(function(g){return g.id===F;})[0];if(G)l=l.filter(function(n){return G.k.indexOf(n.type)>=0;});
   var day='';
   h+=l.length?l.map(function(n){var d=new Date(n.at),ds=d.toLocaleDateString('ro-RO'),t=new Date().toLocaleDateString('ro-RO');var head='';if(ds!==day){day=ds;head='<div class="mut sm" style="margin:10px 2px 4px">'+(ds===t?'Azi':ds)+'</div>';}
@@ -2055,9 +2067,9 @@ function loadSummary(e){
   return {tot:tot,got:got,back:back};
 }
 function loadView(){
-  var e=evt(UI.loadEv);if(!e)return '<button class="btn small" onclick="A.go(\'ev\')">‹ Evenimente</button><div class="card mut">Evenimentul nu mai există.</div>';
+  var e=evt(UI.loadEv);if(!e)return '<button class="btn back" onclick="A.go(\'ev\')">‹ Evenimente</button><div class="card mut">Evenimentul nu mai există.</div>';
   var dir=UI.loadDir||'out',van=UI.loadVan||'';
-  var h='<button class="btn small" style="margin-bottom:8px" onclick="A.go(\'ev\')">‹ Evenimente</button><h2 style="margin-bottom:2px">'+esc(e.name)+'</h2><div class="mut sm">'+fmt(e.from)+(e.to!==e.from?' – '+fmt(e.to):'')+' · '+esc(e.loc||'')+'</div>'+logiSummary(e);
+  var h='<button class="btn back" onclick="A.go(\'ev\')">‹ Evenimente</button><h2 style="margin-bottom:2px">'+esc(e.name)+'</h2><div class="mut sm">'+fmt(e.from)+(e.to!==e.from?' – '+fmt(e.to):'')+' · '+esc(e.loc||'')+'</div>'+logiSummary(e);
   h+='<div class="seg" style="margin-top:10px"><div class="chip '+(dir==='out'?'on':'')+'" onclick="A.ldDir(\'out\')">⬆ Plecare din depozit</div><div class="chip '+(dir==='in'?'on':'')+'" onclick="A.ldDir(\'in\')">⬇ Întoarcere în depozit</div></div>';
   h+='<label style="margin-top:4px">În ce dubă '+(dir==='out'?'încarci':'a venit')+'?</label><div class="seg">'+vans().map(function(v){return '<div class="chip '+(v===van?'on':'')+'" onclick="A.ldVan(\''+esc(v).replace(/'/g,'')+'\')">🚐 '+esc(v)+'</div>';}).join('')+'</div>';
   h+='<button class="btn primary block" style="margin:8px 0" onclick="A.ldScan()" '+(van?'':'disabled')+'>📷 Scanează etichete'+(van?' → '+esc(van):'')+'</button>'+(van?'':'<div class="mut sm">Alege întâi duba.</div>');
