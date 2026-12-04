@@ -9,7 +9,7 @@ if(window.top!==window.self){try{window.top.location=window.self.location.href;}
 window.__ESD_DEV=!/^https?:$/.test(location.protocol)||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Depozit ESD</title>
-<meta name="theme-color" content="#141416">
+<meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -194,6 +194,120 @@ nav.bottom button.on i{filter:drop-shadow(0 0 6px rgba(238,106,60,.6))}
 #cloudgate .cg button{background:var(--grad);color:#1a0f08;border:0;border-radius:12px;padding:12px;font-weight:700;font-size:1rem;min-height:46px}
 #cloudgate .cg button.alt{background:#34343a;color:var(--ink);font-weight:600}
 #cloudgate .cge{color:var(--bad);font-size:0.875rem;min-height:16px}
+/* ==== v0.28 design: Apple (claritate, liste grupate, ținte de 44+ px, bare translucide) + NVIDIA (negru adânc, un singur accent) ==== */
+:root{--bg:#000;--card:#1c1c1e;--card2:#2c2c2e;--card3:#3a3a3c;--field:#1c1c1e;--ink:#f5f5f7;--mut:#98989f;--line:#38383a;--sep:rgba(84,84,88,.55);
+ --acc:#ff6a2c;--acc2:#ff8a50;--accbg:rgba(255,106,44,.15);--gold:#f5f5f7;--grad:linear-gradient(var(--acc),var(--acc));
+ --ok:#30d158;--okbg:rgba(48,209,88,.15);--warn:#ffd60a;--warnbg:rgba(255,214,10,.13);--bad:#ff453a;--badbg:rgba(255,69,58,.15);
+ --r:14px;--rs:12px}
+html,body{background:#000;color:var(--ink);font:1.0625rem/1.42 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+main{padding:12px 16px}
+h2{color:var(--ink);font-size:2rem;font-weight:800;letter-spacing:-.025em;line-height:1.15;margin:8px 0 14px}
+h3{color:var(--ink);font-size:1.25rem;font-weight:700;letter-spacing:-.015em;margin:20px 0 10px}
+.mut{color:var(--mut)}
+/* svg-uri */
+.uic{width:1.2em;height:1.2em;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.22em}
+.uicw{display:inline-flex;align-items:center;justify-content:center}
+.pill .uic{width:1.05em;height:1.05em;stroke-width:2.2;vertical-align:-.18em}
+h3 .uic,.banner .uic{color:var(--acc)}
+/* bara de sus și cea de jos: translucide, ca pe iPhone */
+header.top{background:rgba(10,10,12,.72);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--sep);padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px;gap:10px}
+header.top::after{display:none}
+.hlogo{height:40px;width:40px;box-shadow:none;background:#111}
+header.top button{background:var(--card2);color:var(--ink);border:0;border-radius:50%;min-width:44px;width:44px;height:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;position:relative;font-size:.9375rem;font-weight:600}
+header.top button.wide{width:auto;border-radius:22px;padding:0 14px}
+header.top button .uic{width:22px;height:22px;stroke-width:1.8}
+.hbadge{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--bad);color:#fff;font-size:.75rem;font-weight:700;line-height:20px;text-align:center;box-shadow:0 0 0 2px #000}
+nav.bottom{background:rgba(10,10,12,.78);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--sep)}
+nav.bottom button{min-height:56px;padding:7px 0 6px;font-size:.6875rem;font-weight:500;color:#8e8e93;letter-spacing:0}
+nav.bottom button i{display:flex;justify-content:center;margin-bottom:2px;height:26px;align-items:center}
+nav.bottom button i .uic{width:25px;height:25px;stroke-width:1.7}
+nav.bottom button.on{color:var(--acc);font-weight:600}
+nav.bottom button.on i{filter:none}
+nav.bottom button.on i .uic{stroke-width:2.2}
+/* carduri */
+.card{background:var(--card);border:0;border-radius:var(--r);padding:14px 16px;box-shadow:none;margin-bottom:10px}
+.card .row{gap:12px}
+.thumb{width:64px;height:64px;border-radius:12px;background:var(--card2)}
+/* butoane: ținta minimă 44 px, textul încape mereu */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.45em;text-align:center;line-height:1.2;background:var(--card2);color:var(--ink);border:0;border-radius:var(--rs);padding:12px 18px;min-height:50px;font-size:1.0625rem;font-weight:600;letter-spacing:-.01em;white-space:normal;transition:transform .08s,filter .15s}
+.btn:active{transform:scale(.97);filter:brightness(1.15)}
+.btn.primary{background:var(--acc);color:#fff;font-weight:700}
+.btn.primary .uic{stroke-width:2.3}
+.btn.danger{background:var(--badbg);color:var(--bad);border:0}
+.btn{min-width:44px}.btn.small{min-height:44px;padding:8px 14px;font-size:.9375rem;border-radius:22px}
+.btn.block{display:flex;width:100%}
+.btn.back{background:transparent;color:var(--acc);padding:0 6px 0 0;min-height:44px;font-size:1.0625rem;font-weight:500;margin:-4px 0 2px -4px}
+.btn.back .uic{width:1.35em;height:1.35em;stroke-width:2.4}
+.btn.ic-only,button.ic-only{padding-left:0;padding-right:0;min-width:44px}
+/* câmpuri */
+input,select,textarea{background:var(--field);border:1px solid var(--line);border-radius:var(--rs);color:var(--ink);min-height:50px;padding:12px 14px;font-size:1.0625rem}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px var(--accbg)}
+label{color:var(--mut);font-size:.875rem;font-weight:500;margin:14px 0 6px}
+input::placeholder,textarea::placeholder{color:#6e6e73}
+/* filtre (capsule) și control segmentat */
+.chips{gap:8px;padding:2px 0 12px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{display:inline-flex;align-items:center;justify-content:center;gap:.4em;background:var(--card2);color:var(--ink);border:0;border-radius:999px;min-height:44px;padding:0 16px;font-size:.9375rem;font-weight:500;line-height:1.15}
+.chip.on{background:var(--acc);color:#fff;font-weight:700;border:0}
+.seg{background:var(--card);border-radius:12px;padding:3px;gap:3px}
+.seg .chip{background:transparent;border-radius:9px;min-height:44px;padding:4px 8px;font-weight:600;color:var(--mut)}
+.seg .chip.on{background:var(--card3);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+/* etichete mici */
+.pill{display:inline-flex;align-items:center;gap:.3em;border-radius:999px;padding:3px 10px;font-size:.8125rem;font-weight:600;line-height:1.25;background:var(--card3);color:#e5e5ea}
+.pill.acc{color:var(--acc2);background:var(--accbg)}
+/* bannere */
+.banner{border-radius:var(--r);padding:12px 14px;font-size:.9375rem;line-height:1.4}
+.banner.info{background:var(--accbg);color:#ffd9c4;border:0}
+.banner.warn{background:var(--warnbg);color:#ffe57a}
+.banner.bad{background:var(--badbg);color:#ff9f99}
+/* meniul „Mai mult”: listă grupată ca în Setări pe iPhone */
+.menu{background:var(--card);border-radius:var(--r);overflow:hidden;margin-bottom:14px}
+.menu button{background:transparent;border:0;border-radius:0;margin:0;padding:10px 14px 10px 12px;min-height:54px;font-size:1.0625rem;color:var(--ink);gap:12px;position:relative}
+.menu button+button{box-shadow:inset 0 .5px 0 var(--sep)}
+.menu button i{width:32px;height:32px;border-radius:8px;background:var(--accbg);color:var(--acc);display:inline-flex;align-items:center;justify-content:center;font-size:1.05rem;flex:none}
+.menu button i .uic{width:19px;height:19px;stroke-width:2}
+.menu button::after{content:"";width:8px;height:8px;border-right:2px solid #5a5a5f;border-top:2px solid #5a5a5f;transform:rotate(45deg);margin-left:auto;flex:none}
+.menu button .grow+.pill,.menu button .pill{margin-left:auto}.menu button .pill+*{margin-left:0}
+.row>.btn:not(.small):not(.back){align-self:stretch}
+.menu .mut{padding:10px}
+.nic{width:32px;height:32px;border-radius:8px;background:var(--accbg);color:var(--acc);display:inline-flex;align-items:center;justify-content:center;flex:none;font-size:1rem}.nic .uic{width:18px;height:18px;stroke-width:2}
+/* foi (ferestre de jos) */
+.modal{background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.sheet{background:var(--card);border:0;border-radius:20px 20px 0 0;position:relative}
+.sheet::before{content:"";position:absolute;top:6px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:#48484a}
+.sh-head{border-bottom:.5px solid var(--sep);padding:18px 16px 12px;font-size:1.0625rem}
+.sh-head b{font-weight:700}
+.sh-head .x{width:44px;height:44px;border-radius:50%;background:var(--card2);color:#aeaeb2;display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none}
+.sh-head .x .uic{width:18px;height:18px;stroke-width:2.6}
+/* alte detalii */
+.qty button{background:var(--card2);border:0;color:var(--ink);width:44px;height:44px;border-radius:50%;font-size:1.25rem}
+#toast div{background:rgba(44,44,46,.95);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:var(--ink);border:0;border-radius:14px;padding:12px 16px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#toast div.bad{background:var(--bad);color:#fff}
+.cal .d{background:var(--card);border:0;border-radius:10px}
+.cal .d.today{box-shadow:inset 0 0 0 2px var(--acc);border:0}
+.cal .d.sel{background:var(--accbg)}
+.check{border-bottom:.5px solid var(--sep)}
+.check input.sw,input.sw{background:#39393d;box-shadow:none;width:51px;height:31px}
+.check input.sw::after,input.sw::after{top:2px;left:2px;width:27px;height:27px;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.check input.sw:checked,input.sw:checked{background:var(--ok)}
+.check input.sw:checked::after,input.sw:checked::after{left:22px}
+.zn{background:var(--card);border:2px solid transparent}
+.zn.hi{border-color:var(--acc);box-shadow:none}
+.znn{background:var(--acc);color:#fff}
+.iss-card{border-left:3px solid var(--bad);border-radius:12px}
+.ann-bar{background:var(--accbg);border:0;border-radius:var(--r)}
+.ann-bar.urg{background:var(--badbg)}
+/* ecranul de intrare */
+.login .big{background:var(--card);border:0}
+.logoplate{background:#0d0d0f;box-shadow:0 0 0 .5px rgba(255,255,255,.12),0 20px 60px rgba(255,106,44,.18)}
+.brandname{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--ink);font-weight:800;letter-spacing:-.02em}
+.brandtag{color:var(--acc)}
+.loginbox{background:var(--card);border:0;border-radius:20px;box-shadow:none}
+.loginbox::before{display:none}
+#cloudgate .cg{background:var(--card);border:0;border-radius:20px}
+#cloudgate .cg b{color:var(--ink)}
+#cloudgate .cg button{background:var(--acc);color:#fff;border-radius:var(--rs);min-height:50px}
+#cloudgate .cg button.alt{background:var(--card2);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}}
 /* ---- aplicație instalată: zone sigure (notch, bara de jos), fără selecție/zoom accidental ---- */
 header.top{padding-top:calc(10px + env(safe-area-inset-top));padding-left:calc(14px + env(safe-area-inset-left));padding-right:calc(14px + env(safe-area-inset-right))}
 body{padding-bottom:env(safe-area-inset-bottom);-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
@@ -241,7 +355,83 @@ function accRes(r,okMsg){
 }
 function deny(){toast('Nu ai drept pentru această acțiune.',true);}
 function toast(m,bad){var t=document.createElement('div');t.textContent=m;if(bad)t.className='bad';$('toast').appendChild(t);setTimeout(function(){t.remove();},bad?4200:2400);}
-var VERSION='v0.27.0',SCHEMA=9;
+var VERSION='v0.28.0',SCHEMA=9;
+/* ---------- v0.28: iconițe simple (stil Apple / SF Symbols), în locul emoji-urilor colorate ---------- */
+var UIC={
+ check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+ x:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ chevl:'<path d="M14.5 5l-7 7 7 7"/>',
+ chevr:'<path d="M9.5 5l7 7-7 7"/>',
+ arrl:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
+ arrr:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+ up:'<path d="M12 19V5M6 11l6-6 6 6"/>',
+ down:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+ share:'<path d="M12 15V3.5M7.5 8L12 3.5 16.5 8M5 12v8h14v-8"/>',
+ alert:'<path d="M12 3.8L2.8 19.5h18.4z"/><path d="M12 10v4.2M12 16.9v.2"/>',
+ bell:'<path d="M6 16.5V11a6 6 0 0112 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2 2 0 004 0"/>',
+ camera:'<path d="M3 8.5h4l2-2.5h6l2 2.5h4V19H3z"/><circle cx="12" cy="13" r="3.4"/>',
+ printer:'<path d="M7 9V3.5h10V9M7 17H4v-7.5h16V17h-3"/><path d="M7 14h10v6.5H7z"/>',
+ doc:'<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 12h6M9 16h4"/>',
+ wallet:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M16.5 14.5h.5"/>',
+ megaphone:'<path d="M3.5 10v4h3l8 5V5l-8 5z"/><path d="M18 9.2a4 4 0 010 5.6"/>',
+ okc:'<circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.8 2.8L16.2 9.5"/>',
+ pen:'<path d="M4 20h4L19.2 8.8l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+ box:'<path d="M3.5 7.5L12 3.2l8.5 4.3v9L12 20.8l-8.5-4.3z"/><path d="M3.5 7.5L12 12l8.5-4.5M12 12v8.8"/>',
+ cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+ image:'<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 15.5L15.5 11l-9 8.5"/>',
+ truck:'<path d="M2.5 6h11.5v10H2.5zM14 9.5h4l3.5 3.5V16H14"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/>',
+ mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21M9 21h6"/>',
+ receipt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+ map:'<path d="M3 6l6-2.5 6 2.5 6-2.5v14.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 3.5v14.5M15 6v14.5"/>',
+ link:'<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',
+ clip:'<rect x="5" y="4.5" width="14" height="16.5" rx="2.5"/><path d="M9 3h6v3H9zM9 11h6M9 15h6"/>',
+ tag:'<path d="M3.5 12V3.5H12l8.5 8.5-8.5 8.5z"/><circle cx="8" cy="8" r="1.5"/>',
+ key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l8.5-8.5M16 7l3 3"/>',
+ brief:'<rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8.5 7V4.5h7V7M3 12.5h18"/>',
+ wrench:'<path d="M14.7 6.3a4.5 4.5 0 015.6 5.6l-2.3-2.3-2.4.6-.6 2.4 2.3 2.3a4.5 4.5 0 01-5.6-5.6L4.5 16.5a2 2 0 002.8 2.8l7.4-7.4"/>',
+ text:'<path d="M4 18l5-12.5L14 18M5.8 13.5h6.4M16 11.5a2.8 2.8 0 015 1.7V18M21 14.5h-2.5a2 2 0 100 3.5"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+ menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+ logout:'<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>',
+ cart:'<path d="M3 4h2.2l2.3 11h10.5l2-8H6.3"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 4.5a3.5 3.5 0 010 7M18 14a6 6 0 013.5 6"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>',
+ building:'<rect x="4.5" y="3" width="15" height="18"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2M10 21v-3h4v3"/>',
+ cloud:'<path d="M7 18.5a4.5 4.5 0 01-.6-9A6 6 0 0118 11a3.75 3.75 0 01-.5 7.5z"/>',
+ lock:'<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 018 0V11"/>',
+ save:'<path d="M5 3.5h11l3 3V20.5H5z"/><path d="M8 3.5v5h7v-5M8 20.5v-6h8v6"/>',
+ refresh:'<path d="M19.5 11A7.5 7.5 0 006 6.5L4 8.5M4 4v4.5h4.5M4.5 13A7.5 7.5 0 0018 17.5l2-2M20 20v-4.5h-4.5"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/><circle cx="12" cy="12" r="6.5"/>',
+ star:'<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/>',
+ phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/>',
+ chat:'<path d="M4 5h16v11H9.5L4 20z"/>',
+ swap:'<path d="M7 7.5h13M16 3.5l4 4-4 4M17 16.5H4M8 12.5l-4 4 4 4"/>',
+ fwd:'<path d="M4 18.5v-3a6 6 0 016-6h10M16 5.5l4 4-4 4"/>',
+ trash:'<path d="M4 7h16M9.5 7V4h5v3M6 7l1 13.5h10L18 7M10 11v6M14 11v6"/>',
+ search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+ qr:'<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18v2M18 14h2"/>',
+ fire:'<path d="M12 21a6 6 0 006-6c0-4-3-6-4-10-2 2-3 4-3 6-1-1-1.5-2-1.5-3C7 10 6 12.5 6 15a6 6 0 006 6z"/>',
+ eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>'
+};
+function uic(n,cls){var p=UIC[n];return p?'<svg class="uic'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>':'';}
+var EMAP={'✓':'check','✔️':'check','✔':'check','⚠️':'alert','⚠':'alert','🖨️':'printer','🖨':'printer','📷':'camera','📸':'camera','📝':'doc','💰':'wallet','📣':'megaphone','✅':'okc','✍️':'pen','✍':'pen','📦':'box','✕':'x','✖️':'x','🔔':'bell','📆':'cal','📅':'cal','🖼️':'image','🖼':'image','🚚':'truck','🚐':'truck','🎤':'mic','✏️':'pen','✏':'pen','⬆️':'up','⬆':'up','⬇️':'down','⬇':'down','🧾':'receipt','🗺️':'map','🗺':'map','🔗':'link','📋':'clip','🏷️':'tag','🏷':'tag','🔑':'key','📤':'share','👔':'brief','🔧':'wrench','🛠️':'wrench','🛠':'wrench','🔠':'text','☀️':'sun','☀':'sun','☰':'menu','🚪':'logout','🛒':'cart','👥':'users','🙋':'user','🙂':'user','🏢':'building','☁️':'cloud','☁':'cloud','📜':'doc','🔐':'lock','🔒':'lock','⬅️':'arrl','⬅':'arrl','➡️':'arrr','➡':'arrr','💾':'save','♻️':'refresh','🔄':'refresh','⚙️':'gear','⚙':'gear','⭐':'star','📲':'phone','📱':'phone','💬':'chat','⇄':'swap','↪':'fwd','‹':'chevl','›':'chevr','🗑️':'trash','🗑':'trash','🔍':'search','🔎':'search','🧯':'fire','👁️':'eye','👁':'eye'};
+var EKEYS=Object.keys(EMAP).sort(function(a,b){return b.length-a.length;});
+var ICSEL='button,.chip,.pill,h3,b,.banner,.nic,.menu i,nav.bottom i';
+function icFirstText(el){var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null),t;while((t=w.nextNode())){if(/\S/.test(t.nodeValue))return t;}return null;}
+function icOne(el){if(!el||el.nodeType!==1||el.getAttribute('data-ic'))return;el.setAttribute('data-ic','1');
+  var t=icFirstText(el);if(!t)return;var v=t.nodeValue,lead=v.match(/^\s*/)[0],rest=v.slice(lead.length),k=null;
+  for(var i=0;i<EKEYS.length;i++){if(rest.indexOf(EKEYS[i])===0){k=EKEYS[i];break;}}
+  var name=k?EMAP[k]:null;
+  if(!k&&el.tagName==='BUTTON'&&/^\+\s/.test(rest)){k='+';name='plus';}
+  if(!k)return;var after=rest.slice(k.length).replace(/^️/,'').replace(/^\s+/,'');
+  var sp=document.createElement('span');sp.className='uicw';sp.innerHTML=uic(name);
+  t.parentNode.insertBefore(sp,t);t.nodeValue=after?(' '+after):'';
+  if(!after&&!t.nextSibling&&t.parentNode===el)el.classList.add('ic-only');}
+function iconize(root){if(!root||root.nodeType!==1)return;if(root.matches&&root.matches(ICSEL))icOne(root);var L=root.querySelectorAll?root.querySelectorAll(ICSEL):[];for(var i=0;i<L.length;i++)icOne(L[i]);}
+(function(){try{var mo=new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var a=ms[i].addedNodes;for(var j=0;j<a.length;j++){var n=a[j];if(n.nodeType===1)iconize(n);else if(n.nodeType===3&&n.parentNode&&n.parentNode.nodeType===1){var p=n.parentNode.closest&&n.parentNode.closest(ICSEL);if(p){p.removeAttribute('data-ic');icOne(p);}}}}});
+  mo.observe(document.documentElement,{childList:true,subtree:true});}catch(e){}})();
+
 var ZONES0=[
  {id:'c1',name:'Camera 1',desc:'Ultima din video, după ușă: frigider, rafturi și multe flightcase-uri diferite.',x:10,y:10,w:320,h:170},
  {id:'c2',name:'Camera 2',desc:'A doua din video: sunet, rafturi și un birou.',x:10,y:190,w:320,h:150},
@@ -601,7 +791,7 @@ function render(){
   if(!UI.profile){app.innerHTML=loginView();return;}
   var cnt=myNotifs().filter(function(n){return n.at>(S.seen[P()+UI.me]||0);}).length;
   var h='<header class="top"><img class="hlogo" alt="ESD" src="'+LOGOS+'" onclick="A.home()"><div class="who" style="display:flex;gap:8px;align-items:center">'+avatar(person(UI.me),'sm2')+'<div><b>'+esc(pname(UI.me))+' <span class="cstd" onclick="A.cloud()">'+CLOUD.dot()+'</span></b><span>'+esc(PROFILES[P()])+'</span></div></div>'+
-    '<button onclick="A.go(\'more\',\'notif\')" aria-label="Notificări">🔔'+(cnt?' '+cnt:'')+'</button>'+(canMode()?'<button onclick="A.mode()" aria-label="Schimbă modul" title="Schimbă între '+myModes().map(function(m){return PROFILES[m];}).join(' și ')+'">'+(MODEICON[P()]||'')+' ⇄</button>':'')+(canSwitch()?'<button onclick="A.logout()">Schimbă</button>':'')+'</header><main><div id="cstb">'+CLOUD.banner()+'</div>';
+    '<button onclick="A.go(\'more\',\'notif\')" aria-label="Notificări" title="Notificări">'+uic('bell')+(cnt?'<span class="hbadge">'+(cnt>99?'99+':cnt)+'</span>':'')+'</button>'+(canMode()?'<button onclick="A.mode()" aria-label="Schimbă modul" title="Schimbă între '+myModes().map(function(m){return PROFILES[m];}).join(' și ')+'" class="wide">'+uic(P()==='sef'?'brief':P()==='admin'?'gear':'wrench')+uic('swap')+'</button>':'')+(canSwitch()?'<button class="wide" onclick="A.logout()">Schimbă</button>':'')+'</header><main><div id="cstb">'+CLOUD.banner()+'</div>';
   var body='';
   if(UI.tab==='azi'&&!isSef())UI.tab='inv';
   if(UI.tab==='azi')body=todayView();
@@ -611,7 +801,7 @@ function render(){
   else if(UI.tab==='rent')body=rentView();
   else body=moreView();
   body=annBar()+body;
-  var tabs=(isSef()?[['azi','☀️','Azi']]:[]).concat([['inv','📦','Inventar'],['cal','📅','Calendar'],['ev','🎤','Evenimente'],['rent','🧾','Rent'],['more','☰','Mai mult']]);
+  var tabs=(isSef()?[['azi',uic('sun'),'Azi']]:[]).concat([['inv',uic('box'),'Inventar'],['cal',uic('cal'),'Calendar'],['ev',uic('mic'),'Evenimente'],['rent',uic('receipt'),'Rent'],['more',uic('menu'),'Mai mult']]);
   var nav='<nav class="bottom"><div class="inner">'+tabs.map(function(t){return '<button class="'+(UI.tab===t[0]?'on':'')+'" onclick="A.go(\''+t[0]+'\')"><i>'+t[1]+'</i>'+t[2]+'</button>';}).join('')+'</div></nav>';
   app.innerHTML=h+body+'</main>'+nav;
 }
@@ -928,7 +1118,7 @@ function moreView0(){
   '</div><div class="mut sm" style="text-align:center;margin-top:10px">Depozit ESD '+VERSION+'</div>';
   return h;
 }
-function back(){return '<button class="btn small" style="margin-bottom:8px" onclick="A.go(\'more\',\'\')">‹ Înapoi</button>';}
+function back(){return '<button class="btn back" onclick="A.go(\'more\',\'\')">‹ Înapoi</button>';}
 function mapRes(){
   var q=(UI.mapQ||'').trim().toLowerCase();if(q.length<2)return '';
   var l=S.items.filter(function(it){return itemMatch(it,q);}).slice(0,8);
@@ -1055,7 +1245,7 @@ function notifView(){
   var G=NGROUPS.filter(function(g){return g.id===F;})[0];if(G)l=l.filter(function(n){return G.k.indexOf(n.type)>=0;});
   var day='';
   h+=l.length?l.map(function(n){var d=new Date(n.at),ds=d.toLocaleDateString('ro-RO'),t=new Date().toLocaleDateString('ro-RO');var head='';if(ds!==day){day=ds;head='<div class="mut sm" style="margin:10px 2px 4px">'+(ds===t?'Azi':ds)+'</div>';}
-    return head+'<div class="card sm" style="display:flex;gap:10px;align-items:flex-start"><span>'+nIcon(n.type)+'</span><div class="grow">'+esc(n.text)+'<div class="mut">'+pad(d.getHours())+':'+pad(d.getMinutes())+'</div></div></div>';}).join(''):'<div class="card mut">Nicio notificare.</div>';
+    return head+'<div class="card sm" style="display:flex;gap:12px;align-items:flex-start"><span class="nic">'+nIcon(n.type)+'</span><div class="grow">'+esc(n.text)+'<div class="mut">'+pad(d.getHours())+':'+pad(d.getMinutes())+'</div></div></div>';}).join(''):'<div class="card mut">Nicio notificare.</div>';
   return h;
 }
 
@@ -2115,7 +2305,7 @@ function pvListView(){
   UI.pvTab=UI.pvTab||'open';
   var all=pvs().slice().sort(function(a,b){return (b.at||0)-(a.at||0);});
   var L=all.filter(function(p){return UI.pvTab==='open'?!p.signedAt:!!p.signedAt;});
-  var h='<div class="row"><button class="btn small" onclick="A.go(\'more\')">‹ Înapoi</button><h2 class="grow" style="margin:0">Procese verbale</h2></div>'+
+  var h=back()+'<h2>Procese verbale</h2>'+
     '<button class="btn primary block" style="margin:10px 0" onclick="A.pvNew(\'free\',\'\')">📝 Proces verbal nou</button>'+
     '<div class="seg"><div class="chip '+(UI.pvTab==='open'?'on':'')+'" onclick="A.pvTab(\'open\')">De semnat ('+all.filter(function(p){return !p.signedAt;}).length+')</div><div class="chip '+(UI.pvTab==='done'?'on':'')+'" onclick="A.pvTab(\'done\')">Semnate</div></div>';
   if(!L.length)return h+'<div class="card mut">Nimic aici. Un proces verbal se face și din eveniment sau din închiriere.</div>';
