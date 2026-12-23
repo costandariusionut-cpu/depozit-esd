@@ -341,6 +341,30 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
 select{-webkit-appearance:none;appearance:none;padding-right:38px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%2398989f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 9.5l4-4 4 4M8 14.5l4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:20px}
 select[multiple]{height:auto;background-image:none}
 
+/* v0.30: panoul TV (fără grid și fără gap, ca să meargă și pe browsere vechi) */
+.tv{position:fixed;top:0;left:0;right:0;bottom:0;z-index:8;background:#000;color:var(--ink);display:flex;flex-direction:column;padding:1.4em 1.8em 1em;font-size:16px;font-size:1.05vw;line-height:1.3;overflow:hidden;cursor:default}
+.tv-top{display:flex;align-items:center;margin-bottom:1em}
+.tv-top img{height:4.2em;margin-right:1.2em}
+.tv-day{flex:1;min-width:0;font-size:1.7em;font-weight:700}
+.tv-clock{font-size:3.6em;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.tv-ann{background:var(--accbg);border-left:.35em solid var(--acc);border-radius:.6em;padding:.6em 1em;margin-bottom:1em;font-size:1.25em;max-height:4.6em;overflow:hidden}
+.tv-ann.urg{background:var(--badbg);border-color:var(--bad)}
+.tv-off{background:var(--warnbg);color:var(--warn);border-radius:.6em;padding:.5em 1em;margin-bottom:1em;font-size:1.25em;font-weight:700}
+.tv-cols{flex:1;display:flex;min-height:0}
+.tv-col{flex:1;min-width:0;display:flex;flex-direction:column;margin-left:1.2em}
+.tv-col:first-child{margin-left:0}
+.tv-h{display:flex;align-items:center;font-size:1.55em;font-weight:800;padding-bottom:.4em;margin-bottom:.5em;border-bottom:.12em solid var(--acc)}
+.tv-h span{flex:1}.tv-h small{font-size:.6em;font-weight:600;color:var(--mut)}
+.tv-list{flex:1;min-height:0;overflow:hidden;position:relative}
+.tv-c{background:var(--card);border-radius:.8em;padding:.75em 1em;margin-bottom:.7em;border-left:.35em solid var(--line)}
+.tv-c.go{border-color:var(--acc)}.tv-c.bad{border-color:var(--bad)}.tv-c.warn{border-color:var(--warn)}.tv-c.ok{border-color:var(--ok)}
+.tv-c b{font-size:1.35em}.tv-c .t{display:block;font-size:1.05em;font-weight:700;color:var(--acc)}
+.tv-c.bad .t{color:var(--bad)}.tv-c.warn .t{color:var(--warn)}.tv-c.ok .t{color:var(--ok)}
+.tv-c .m{color:var(--mut);font-size:1.1em}.tv-c .l{font-size:1.15em;margin-top:.25em}
+.tv-s{font-size:1.1em;font-weight:700;color:var(--mut);margin:.3em 0 .5em}
+.tv-foot{display:flex;align-items:center;color:var(--mut);margin-top:.6em}
+.tv-foot span{flex:1}
+.tv-foot button{background:none;border:0;color:var(--mut);font-size:1em;padding:.5em 1em;min-height:44px;cursor:pointer}
 /* ---- aplicație instalată: zone sigure (notch, bara de jos), fără selecție/zoom accidental ---- */
 header.top{padding-top:calc(10px + env(safe-area-inset-top));padding-left:calc(14px + env(safe-area-inset-left));padding-right:calc(14px + env(safe-area-inset-right))}
 body{padding-bottom:env(safe-area-inset-bottom);-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
@@ -388,7 +412,7 @@ function accRes(r,okMsg){
 }
 function deny(){toast('Nu ai drept pentru această acțiune.',true);}
 function toast(m,bad){var t=document.createElement('div');t.textContent=m;if(bad)t.className='bad';$('toast').appendChild(t);setTimeout(function(){t.remove();},bad?4200:2400);}
-var VERSION='v0.29.0',SCHEMA=9;
+var VERSION='v0.30.0',SCHEMA=9;
 /* ---------- v0.28: iconițe simple (stil Apple / SF Symbols), în locul emoji-urilor colorate ---------- */
 var UIC={
  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
@@ -427,6 +451,7 @@ var UIC={
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
  menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
  logout:'<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>',
+ tv:'<path d="M3 5h18v12H3zM8 21h8M12 17v4"/>',
  cart:'<path d="M3 4h2.2l2.3 11h10.5l2-8H6.3"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/>',
  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 4.5a3.5 3.5 0 010 7M18 14a6 6 0 013.5 6"/>',
  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>',
@@ -448,7 +473,7 @@ var UIC={
  eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>'
 };
 function uic(n,cls){var p=UIC[n];return p?'<svg class="uic'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>':'';}
-var EMAP={'✓':'check','✔️':'check','✔':'check','⚠️':'alert','⚠':'alert','🖨️':'printer','🖨':'printer','📷':'camera','📸':'camera','📝':'doc','💰':'wallet','📣':'megaphone','✅':'okc','✍️':'pen','✍':'pen','📦':'box','✕':'x','✖️':'x','🔔':'bell','📆':'cal','📅':'cal','🖼️':'image','🖼':'image','🚚':'truck','🚐':'truck','🎤':'mic','✏️':'pen','✏':'pen','⬆️':'up','⬆':'up','⬇️':'down','⬇':'down','🧾':'receipt','🗺️':'map','🗺':'map','🔗':'link','📋':'clip','🏷️':'tag','🏷':'tag','🔑':'key','📤':'share','👔':'brief','🔧':'wrench','🛠️':'wrench','🛠':'wrench','🔠':'text','☀️':'sun','☀':'sun','☰':'menu','🚪':'logout','🛒':'cart','👥':'users','🙋':'user','🙂':'user','🏢':'building','☁️':'cloud','☁':'cloud','📜':'doc','🔐':'lock','🔒':'lock','⬅️':'arrl','⬅':'arrl','➡️':'arrr','➡':'arrr','💾':'save','♻️':'refresh','🔄':'refresh','⚙️':'gear','⚙':'gear','⭐':'star','📲':'phone','📱':'phone','💬':'chat','⇄':'swap','↪':'fwd','‹':'chevl','›':'chevr','🗑️':'trash','🗑':'trash','🔍':'search','🔎':'search','🧯':'fire','👁️':'eye','👁':'eye'};
+var EMAP={'📺':'tv','✓':'check','✔️':'check','✔':'check','⚠️':'alert','⚠':'alert','🖨️':'printer','🖨':'printer','📷':'camera','📸':'camera','📝':'doc','💰':'wallet','📣':'megaphone','✅':'okc','✍️':'pen','✍':'pen','📦':'box','✕':'x','✖️':'x','🔔':'bell','📆':'cal','📅':'cal','🖼️':'image','🖼':'image','🚚':'truck','🚐':'truck','🎤':'mic','✏️':'pen','✏':'pen','⬆️':'up','⬆':'up','⬇️':'down','⬇':'down','🧾':'receipt','🗺️':'map','🗺':'map','🔗':'link','📋':'clip','🏷️':'tag','🏷':'tag','🔑':'key','📤':'share','👔':'brief','🔧':'wrench','🛠️':'wrench','🛠':'wrench','🔠':'text','☀️':'sun','☀':'sun','☰':'menu','🚪':'logout','🛒':'cart','👥':'users','🙋':'user','🙂':'user','🏢':'building','☁️':'cloud','☁':'cloud','📜':'doc','🔐':'lock','🔒':'lock','⬅️':'arrl','⬅':'arrl','➡️':'arrr','➡':'arrr','💾':'save','♻️':'refresh','🔄':'refresh','⚙️':'gear','⚙':'gear','⭐':'star','📲':'phone','📱':'phone','💬':'chat','⇄':'swap','↪':'fwd','‹':'chevl','›':'chevr','🗑️':'trash','🗑':'trash','🔍':'search','🔎':'search','🧯':'fire','👁️':'eye','👁':'eye'};
 var EKEYS=Object.keys(EMAP).sort(function(a,b){return b.length-a.length;});
 var ICSEL='button,.chip,.pill,h3,b,.banner,.nic,.menu i,nav.bottom i';
 function icFirstText(el){var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null),t;while((t=w.nextNode())){if(/\S/.test(t.nodeValue))return t;}return null;}
@@ -875,10 +900,12 @@ function conMsg(t,con){var L=[];con.forEach(function(f){var x=KLAB[f]||f;if(L.in
 function closeModal(){pkClose();$('modal').hidden=true;$('modal').innerHTML='';}
 function confirmBox(text,fn,okLabel){UI.pending=fn;openModal('Confirmare','<p>'+esc(text)+'</p><div class="row"><button class="btn block" onclick="A.close()">Nu</button><button class="btn danger block" onclick="A.yes()">'+esc(okLabel||'Da')+'</button></div>');}
 
+
 /* ---------- ecran principal ---------- */
 function render(){
   var app=$('app');applyFs();
   if(!UI.profile){app.innerHTML=loginView();return;}
+  if(tvOn()){app.innerHTML=tvView();tvFit();return;}
   var cnt=myNotifs().filter(function(n){return n.at>(S.seen[P()+UI.me]||0);}).length;
   var h='<header class="top"><img class="hlogo" alt="ESD" src="'+LOGOS+'" onclick="A.home()"><div class="who" style="display:flex;gap:8px;align-items:center">'+avatar(person(UI.me),'sm2')+'<div><b>'+esc(pname(UI.me))+' <span class="cstd" onclick="A.cloud()">'+CLOUD.dot()+'</span></b><span>'+esc(PROFILES[P()])+'</span></div></div>'+
     '<button onclick="A.go(\'more\',\'notif\')" aria-label="Notificări" title="Notificări">'+uic('bell')+(cnt?'<span class="hbadge">'+(cnt>99?'99+':cnt)+'</span>':'')+'</button>'+(canMode()?'<button onclick="A.mode()" aria-label="Schimbă modul" title="Schimbă între '+myModes().map(function(m){return PROFILES[m];}).join(' și ')+'" class="wide">'+uic(P()==='sef'?'brief':P()==='admin'?'gear':'wrench')+uic('swap')+'</button>':'')+(canSwitch()?'<button class="wide" onclick="A.logout()">Schimbă</button>':'')+'</header><main><div id="cstb">'+CLOUD.banner()+'</div>';
@@ -913,8 +940,8 @@ function restoreLogin(){
 }
 function lastMe(){try{return localStorage.getItem('esd-last-me')||'';}catch(e){return '';}}
 function loginView(){
-  return '<div class="login"><div class="brand"><div class="logoplate"><img src="'+LOGO+'" alt="ESD Event Sound DJ"></div><div class="brandname">Depozit &amp; Evenimente</div><div class="brandtag">Echipament · Evenimente · Rent</div></div>'+
-  '<div class="loginbox"><label>Cine ești?</label><select id="lg-me">'+((CLOUD.linked()&&CLOUD.people())||S.persons).map(function(p){return '<option value="'+p.id+'"'+(p.id===lastMe()?' selected':'')+'>'+esc(p.name)+(p.dept&&p.dept!=='—'?' ('+esc(p.dept)+')':'')+'</option>';}).join('')+'</select>'+
+  return '<div class="login"><div class="brand"><div class="logoplate"><img src="'+LOGO+'" alt="ESD Event Sound DJ"></div><div class="brandname">'+(TVAPP?'Panou TV':'Depozit &amp; Evenimente')+'</div><div class="brandtag">Echipament · Evenimente · Rent</div></div>'+
+  '<div class="loginbox">'+(TVAPP?'<div class="mut sm">Intră cu contul de Admin. Pe acest ecran va rămâne doar panoul.</div>':'')+'<label>Cine ești?</label><select id="lg-me">'+((CLOUD.linked()&&CLOUD.people())||S.persons).map(function(p){return '<option value="'+p.id+'"'+(p.id===lastMe()?' selected':'')+'>'+esc(p.name)+(p.dept&&p.dept!=='—'?' ('+esc(p.dept)+')':'')+'</option>';}).join('')+'</select>'+
   '<label>Parola</label><input id="lg-pw" type="password" autocomplete="off" autocapitalize="none" onkeydown="if(event.key===\'Enter\')A.login()">'+
   '<button id="lg-go" class="btn primary block" style="margin-top:18px" onclick="A.login()">Intră</button></div>'+
   '<div class="login-foot"><span class="cst" onclick="A.cloud()" style="cursor:pointer">'+CLOUD.pill()+'</span><br>'+(CLOUD.linked()?'Fiecare intră cu contul lui · datele sunt comune cu echipa':'Mod demo cu date de exemplu · parola: demo-sef, demo-tehnician sau demo-admin')+'<br>Depozit ESD '+VERSION+'</div></div>';
@@ -1199,11 +1226,107 @@ function rfLines(){
   return h;
 }
 
+
+/* ---------- v0.30: panoul TV din depozit: doar de citit, fără prețuri și telefoane ---------- */
+var TVAPP=!!window.__ESD_TVAPP,TV={on:false,page:0,last:0,born:Date.now(),wl:null};
+function tvOn(){return !!UI.profile&&(TVAPP||(TV.on&&isAdmin()));}
+function hasAdmin(role,modes){return role==='admin'||(modes||[]).indexOf('admin')>=0;}
+/* pe ecranul TV ajung doar datele pe care le arată panoul: fără plăți, jurnal, notificări, prețuri și date de contact */
+var TVC={items:1,events:1,rentals:1,clients:1,persons:1,issues:1,announces:1,scans:1};
+function tvRow(r){
+  if(!TVC[r.collection])return null;if(r.deleted||!r.data)return r;var d=cp(r.data);
+  if(r.collection==='clients')Object.keys(d).forEach(function(k){if(['id','name','type'].indexOf(k)<0)d[k]=typeof d[k]==='string'?'':d[k];});
+  if(r.collection==='persons')['phone','email'].forEach(function(k){if(k in d)d[k]='';});
+  if(r.collection==='rentals'||r.collection==='events')(Array.isArray(d.lines)?d.lines:[]).forEach(function(l){if(l&&'price' in l)l.price=0;});
+  if(r.collection==='items')Object.keys(d).forEach(function(k){if(/pric|pret|cost|val/i.test(k)&&typeof d[k]==='number')d[k]=0;});
+  return {collection:r.collection,id:r.id,data:d,deleted:r.deleted,updated_at:r.updated_at};
+}
+function tvLines(ls){
+  var a=(ls||[]).filter(function(l){return l.qty>0;}),n=0;if(!a.length)return '';
+  a.forEach(function(l){n+=l.qty;});
+  return '<div class="l">'+a.slice(0,8).map(function(l){var it=item(l.item);return '<b style="font-size:1em">'+l.qty+'×</b> '+esc(it?it.name:'articol șters');}).join(' · ')+(a.length>8?' · <span class="mut" style="font-size:1em">încă '+(a.length-8===1?'un articol':(a.length-8)+' articole')+'</span>':'')+'</div><div class="m">Total: '+n+' buc.</div>';
+}
+function tvCard(c,t,name,sub,extra){return '<div class="tv-c '+c+'">'+(t?'<span class="t">'+t+'</span>':'')+'<b>'+esc(name)+'</b>'+(sub?'<div class="m">'+sub+'</div>':'')+(extra||'')+'</div>';}
+function tvEvSub(e){return [e.loc?esc(e.loc):'',e.resp?'Responsabil: '+esc(pname(e.resp)):'',(e.vans||[]).length?'Dube: '+e.vans.map(esc).join(', '):''].filter(Boolean).join(' · ');}
+function tvData(){
+  var t=today(),t7=addDays(t,7),out=[],back=[],ppl=[],next=[],prob=[],seenOut={},seenBack={};
+  function cn(r){var c=client(r.client);return c?c.name:'Client';}
+  logiOn(t).forEach(function(x){
+    var k=x.k[0],isBack=k==='ll'||k==='dd',e=x.e,h=esc(x.k[1])+(x.t?' · '+esc(x.t):'');
+    var sn=isBack?seenBack:seenOut,first=!sn[e.id];sn[e.id]=1;
+    (isBack?back:out).push(tvCard(isBack?'ok':'go',h,e.name,tvEvSub(e),first?tvLines(e.lines):''));
+  });
+  S.events.forEach(function(e){
+    if(e.from===t&&!seenOut[e.id])out.push(tvCard('go','Eveniment azi',e.name,tvEvSub(e),tvLines(e.lines)));
+    if(e.to===t&&!seenBack[e.id])back.push(tvCard('ok','Eveniment care se termină azi',e.name,tvEvSub(e),e.from===t?'':tvLines(e.lines)));
+    var lf=evLeft(e);if(lf.length)back.unshift(tvCard('warn','Neîntors de la eveniment',e.name,'Terminat pe '+fmtS(e.to),tvLines(lf)));
+  });
+  S.rentals.forEach(function(r){
+    if(r.returned)return;
+    if(r.from===t)out.push(tvCard('go','Închiriere, pleacă azi',cn(r),'Retur '+fmtS(r.to),tvLines(r.lines)));
+    if(r.to===t)back.push(tvCard('ok','Închiriere, retur azi',cn(r),'',tvLines(r.lines)));
+  });
+  S.rentals.filter(function(r){return !r.returned&&r.to<t;}).sort(function(a,b){return a.to<b.to?1:-1;}).forEach(function(r){back.unshift(tvCard('bad',esc(rstatus(r).t),cn(r),'Trebuia adus pe '+fmtS(r.to),tvLines(r.lines)));});
+  var busy={};S.events.filter(function(e){return e.from<=t&&e.to>=t;}).forEach(function(e){(e.team||[]).concat(e.resp&&(e.team||[]).indexOf(e.resp)<0?[e.resp]:[]).forEach(function(p){if(person(p))(busy[p]=busy[p]||[]).push(e.name);});});
+  Object.keys(busy).forEach(function(p){ppl.push('<div class="tv-c"><b>'+esc(pname(p))+'</b><div class="m">'+busy[p].map(esc).join(', ')+'</div></div>');});
+  S.events.filter(function(e){return e.from>t&&e.from<=t7;}).map(function(e){return {d:e.from,h:tvCard('','Eveniment · '+DAYS_TV[parse(e.from).getDay()]+' '+fmtS(e.from),e.name,tvEvSub(e))};})
+    .concat(S.rentals.filter(function(r){return !r.returned&&r.from>t&&r.from<=t7;}).map(function(r){return {d:r.from,h:tvCard('','Închiriere · '+DAYS_TV[parse(r.from).getDay()]+' '+fmtS(r.from),cn(r),'Retur '+fmtS(r.to))};}))
+    .sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0;}).forEach(function(x){next.push(x.h);});
+  shortages().forEach(function(x){prob.push(tvCard('bad','Lipsesc '+x.miss+' buc. pe '+fmtS(x.day),x.it.name,'S-a promis mai mult decât există'));});
+  S.items.forEach(function(it){var d=bad(it,'Defect'),m=bad(it,'Mentenanță');if(d||m)prob.push(tvCard('warn',[d?d+' defecte':'',m?m+' în mentenanță':''].filter(Boolean).join(' · '),it.name,esc(it.dept)));});
+  issAll().forEach(function(x){var it=item(x.item);prob.push(tvCard('warn','Mențiune',it.name,esc(x.text)));});
+  return {out:out,back:back,ppl:ppl,next:next,prob:prob};
+}
+var DAYS_TV=['Duminică','Luni','Marți','Miercuri','Joi','Vineri','Sâmbătă'];
+function tvView(){
+  var d=tvData(),n=new Date(),L=anns().filter(function(a){return Date.now()-a.at<172800000;}).sort(function(a,b){return b.at-a.at;}),st=CLOUD.status;
+  function sec(t,a){return a.length?'<div class="tv-s">'+t+'</div>'+a.join(''):'';}
+  function col(id,t,a,empty){return '<div class="tv-col"><div class="tv-h"><span>'+t+'</span><small id="tvp-'+id+'"></small></div><div class="tv-list" data-p="'+id+'">'+(a||'<div class="tv-s">'+empty+'</div>')+'</div></div>';}
+  return '<div class="tv" id="tv"><div class="tv-top"><img alt="ESD" src="'+LOGOS+'"><div class="tv-day">'+DAYS_TV[n.getDay()]+', '+fmt(today())+'</div><div class="tv-clock" id="tvclock">'+tvTime()+'</div></div>'+
+    (CLOUD.linked()&&(st==='off'||st==='err'||st==='login')?'<div class="tv-off">⚠️ '+(st==='login'?'Ecranul nu e conectat la datele echipei. Ieși și intră din nou cu parola.':'Fără legătură la datele echipei. Ce vezi poate fi vechi.')+'</div>':'')+
+    (L.length?'<div class="tv-ann'+(L[0].urgent?' urg':'')+'"><b>'+(L[0].urgent?'URGENT · ':'')+esc(L[0].byName||pname(L[0].by))+':</b> '+esc(L[0].text)+'</div>':'')+
+    '<div class="tv-cols">'+col('out','Pleacă azi',d.out.join(''),'Nimic de pregătit azi.')+col('back','Se întoarce',d.back.join(''),'Nimic de primit azi.')+
+    col('more','Echipă și ce urmează',sec('Cine e unde azi',d.ppl)+sec('Următoarele 7 zile',d.next)+sec('De rezolvat',d.prob),'Nimic în următoarele 7 zile.')+'</div>'+
+    '<div class="tv-foot"><span>Depozit ESD '+VERSION+(CLOUD.linked()?'':' · date doar de pe acest dispozitiv')+'</span><button onclick="A.tvExit()">'+(TVAPP?'Deconectează ecranul':'Închide previzualizarea')+'</button></div></div>';
+}
+function tvTime(){var n=new Date();return pad(n.getHours())+':'+pad(n.getMinutes());}
+/* listele care nu încap pe ecran se arată pe pagini, pe rând */
+function tvFit(){
+  [].forEach.call(document.querySelectorAll('.tv-list'),function(b){
+    var k=[].slice.call(b.children),H=b.clientHeight,pg=[[]],top=0;if(!k.length||!H)return;
+    k.forEach(function(x){x.style.display='';});
+    var pos=k.map(function(x){return [x.offsetTop,x.offsetTop+x.offsetHeight];});top=pos[0][0];
+    k.forEach(function(x,i){var cur=pg[pg.length-1],head=x.className==='tv-s'&&i+1<k.length;
+      if(cur.length&&(head?pos[i+1][1]:pos[i][1])-top>H){pg.push([x]);top=pos[i][0];}else cur.push(x);});
+    var p=TV.page%pg.length;k.forEach(function(x){x.style.display=pg[p].indexOf(x)>=0?'':'none';});
+    var l=document.getElementById('tvp-'+b.getAttribute('data-p'));if(l)l.textContent=pg.length>1?(p+1)+' din '+pg.length:'';
+  });
+}
+function tvWake(){try{if(!navigator.wakeLock||document.hidden||TV.wl)return;TV.wl=1;navigator.wakeLock.request('screen').then(function(w){TV.wl=w;w.addEventListener('release',function(){TV.wl=null;});},function(){TV.wl=null;});}catch(e){TV.wl=null;}}
+function tvTick(){
+  if(!tvOn()||!$('tv'))return;
+  var c=$('tvclock'),n=new Date(),m=tvTime();
+  if(c&&c.textContent!==m){
+    /* o dată pe noapte se reîncarcă singur, ca să ia versiunea nouă a aplicației */
+    if(TVAPP&&n.getHours()===4&&Date.now()-TV.born>7200000&&navigator.onLine!==false&&/^https?:$/.test(location.protocol)){location.reload();return;}
+    render();
+  }
+  if(Date.now()-TV.last>=12000){TV.last=Date.now();TV.page++;tvFit();}
+  tvWake();
+}
+function tvStop(){TV.on=false;try{if(TV.wl&&TV.wl.release)TV.wl.release();}catch(e){}TV.wl=null;}
+function tvUrl(){return location.href.replace(/[#?].*$/,'').replace(/index\.html$/,'')+'tv/';}
+function tvIntro(){var web=/^https?:$/.test(location.protocol),u=web?tvUrl():'';return back()+'<h2>Panou TV</h2><div class="card">Extensia contului tău de Admin pentru ecranul din depozit: ce pleacă azi, ce se întoarce, ce a întârziat, cine unde e. Se instalează separat de aplicație și e doar de citit.</div>'+
+  '<button class="btn primary block" style="margin-bottom:10px" onclick="A.tvPreview()">Previzualizează aici</button>'+
+  '<div class="card"><b>Instalare pe calculatorul de la TV</b><ol style="margin:8px 0 0;padding-left:20px"><li>Deschide în Chrome:'+(web?'<br><a href="'+esc(u)+'" target="_blank" rel="noopener" style="word-break:break-all">'+esc(u)+'</a>':' adresa aplicației, urmată de tv/')+'</li><li>Apasă pe iconița de instalare din bara de adresă.</li><li>Deschide „ESD Panou TV” și intră cu contul tău de Admin.</li></ol></div>'+
+  '<div class="mut sm">Pe TV nu se văd prețuri, plăți și telefoane, iar din panou nu se ajunge în aplicație. Numele clienților se văd.</div>';}
+
 /* ---------- mai mult ---------- */
 function moreView(){var h0=moreView0();return UI.more?h0:h0+'<div class="menu" style="margin-top:14px"><button onclick="A.signout()" style="color:var(--bad)"><i>🚪</i>Delogare</button><div class="mut sm" style="text-align:center">Conectat ca '+esc(pname(UI.me))+' · '+esc(PROFILES[P()]||'')+'</div></div>';}
 function moreView0(){
   var m=UI.more;
   if(m==='map')return mapView();
+  if(m==='tv'&&isAdmin())return tvIntro();
   if(m==='me')return meView();
   if(m==='check')return checkView();
   if(m==='activity'&&seesLog())return activityView();
@@ -1234,7 +1357,7 @@ function moreView0(){
   '<button onclick="A.go(\'more\',\'notif\')"><i>🔔</i>Notificări</button>'+
   '<button onclick="A.cloud()"><i>☁️</i><span class="grow">Date comune (online)</span><span class="mut sm cst">'+CLOUD.pill()+'</span></button>'+
   (seesLog()?'<button onclick="A.go(\'more\',\'activity\')"><i>📜</i>Activitate</button>':'')+
-  (isAdmin()?'<button onclick="A.go(\'more\',\'accounts\')"><i>🔐</i>Conturi</button>':'')+
+  (isAdmin()?'<button onclick="A.go(\'more\',\'accounts\')"><i>🔐</i>Conturi</button><button onclick="A.go(\'more\',\'tv\')"><i>📺</i>Panou TV</button>':'')+
   '</div><div class="mut sm" style="text-align:center;margin-top:10px">Depozit ESD '+VERSION+'</div>';
   return h;
 }
@@ -1437,7 +1560,8 @@ var A={
         var b2=$('lg-go');if(b2){b2.disabled=false;b2.textContent='Intră';}
         if(r&&r.ok){UI.me=pid;UI.profile=r.role;UI.modes=r.modes||null;UI.tab=r.role==='sef'?'azi':'inv';UI.more='';UI.fails=0;LAST=snap();try{localStorage.setItem('esd-last-me',pid);}catch(e){}if(!r.offline){keepSet(pid,r.role);setTimeout(pushSync,1500);}else keepClear();render();if(r.offline)toast('Ai intrat fără internet.');return;}
         var w=r&&r.why;
-        if(w==='locked'){toast('Prea multe încercări greșite. Mai așteaptă 5 minute.',true);}
+        if(w==='tv'){toast('Panoul TV se pornește doar cu un cont de Admin.',true);}
+        else if(w==='locked'){toast('Prea multe încercări greșite. Mai așteaptă 5 minute.',true);}
         else if(w==='net'){toast('Fără internet: pe acest telefon nu ai mai intrat cu această parolă, deci nu o pot verifica acum.',true);}
         else if(w==='server'){toast('Parola e bună, dar serverul n-a deschis sesiunea. Încearcă din nou.',true);}
         else if(w!=='code'){UI.fails++;if(UI.fails>=5){UI.lock=Date.now()+30000;UI.fails=0;}toast('Nume sau parolă greșită.',true);}
@@ -1446,9 +1570,17 @@ var A={
       return;
     }
     var a=S.accounts.filter(function(x){return x.person===pid&&x.on!==false&&x.h===h;})[0];
+    if(a&&TVAPP&&!hasAdmin(a.role,a.modes)){toast('Panoul TV se pornește doar cu un cont de Admin.',true);$('lg-pw').value='';return;}
     if(!pw||!a){UI.fails++;if(UI.fails>=5){UI.lock=now+30000;UI.fails=0;}toast('Nume sau parolă greșită.',true);$('lg-pw').value='';return;}
     UI.me=pid;UI.profile=a.role;UI.modes=a.modes||null;UI.tab=a.role==='sef'?'azi':'inv';UI.more='';UI.fails=0;LAST=snap();try{localStorage.setItem('esd-last-me',pid);}catch(e){}keepSet(pid,a.role);render();
   },
+  tvPreview:function(){if(!isAdmin()){deny();return;}TV.on=true;TV.page=0;TV.last=Date.now();render();},
+  tvExit:function(){
+    if(!TVAPP){tvStop();render();return;}
+    confirmBox('Deconectezi ecranul? Panoul se oprește, iar ca să pornească din nou trebuie codul de echipă și parola de Admin.',function(){
+      closeModal();tvStop();keepClear();UI.profile=null;UI.me=null;UI.modes=null;
+      Promise.resolve(CLOUD.signout()).catch(function(){}).then(function(){try{localStorage.clear();}catch(e){}location.reload();});
+    },'Deconectează');},
   logout:function(){if(UI.me&&!canSwitch())return;keepClear();UI.profile=null;UI.me=null;UI.modes=null;closeModal();render();},
   signout:function(){if(!UI.me)return;confirmBox('Te deloghezi de pe acest telefon? Data viitoare intri din nou cu parola.',function(){keepClear();var p=CLOUD.signout?pushDetach().then(function(){return CLOUD.signout();}):null;UI.modes=null;UI.profile=null;UI.me=null;UI.tab='';closeModal();render();toast('Te-ai delogat.');},'Deloghează-mă');},
   reset:function(){if(!isAdmin()){toast('Doar administratorul poate reseta.',true);return;}if(CLOUD.linked()){toast('Resetarea e oprită cât timp dispozitivul e conectat la datele comune.',true);return;}confirmBox('Revii la datele de exemplu? Toate modificările tale dispar (conturile rămân).',function(){var ac=S.accounts;S=seed();S.accounts=ac;LAST=null;save();R=null;toast('Datele de exemplu au fost readuse.');render();},'Resetează');},
@@ -1937,6 +2069,7 @@ function pushCardBody(){
 function pushCard(){setTimeout(pushRefresh,0);return '<div class="card" id="pushcard">'+pushCardBody()+'</div>';}
 /* telefonul rămâne legat de persoana conectată (după intrare sau schimbarea contului) */
 function pushSync(){
+  if(TVAPP)return;
   if(!pushSupported()||!CLOUD.linked()||!UI.me)return;
   try{if(Notification.permission!=='granted')return;}catch(e){return;}
   pushReg().then(function(r){return r&&r.pushManager?r.pushManager.getSubscription():null;}).then(function(s){if(s)return CLOUD.pushSub(s.toJSON(),true);}).catch(function(){});
@@ -2647,7 +2780,7 @@ Object.keys(A2).forEach(function(k){A[k]=A2[k];});
 window.A=A;
 document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;var z=$('pkzoom'),p=$('picker');if(z&&!z.hidden)A.pkZoomClose();else if(p&&!p.hidden)pkClose();else closeModal();});
 $('modal').addEventListener('click',function(e){if(e.target===$('modal'))closeModal();});
-(function(){var SKIP=['pkOpen','pkClose','pkSearch','pkDept','pkQ','pkZoom','pkZoomClose','login','logout','signout','mode','tcSug','tcSave','ifPhoto','phView','invExport','evPrint','backup','pushOn','pushOff','go','close','setQ','setDept','setInvDate','mapQ','mapHi','zoneView','elView','imgErr','chkSet','accSug','efSet','efRefresh','cloud','setInvState','aziBad','tkSub','tkFilt','tkView','tkForm','tkPostpone','tnKind','mtForm','mtView','ndForm','ndKind','ndDone','vanEdit','lbPrint','printClose','lbScanLink','scanFind','openCode','scanClose','scanManual','ldOpen','ldDir','ldVan','ldScan','logiSet','efVan'];
+(function(){var SKIP=['tvPreview','tvExit','pkOpen','pkClose','pkSearch','pkDept','pkQ','pkZoom','pkZoomClose','login','logout','signout','mode','tcSug','tcSave','ifPhoto','phView','invExport','evPrint','backup','pushOn','pushOff','go','close','setQ','setDept','setInvDate','mapQ','mapHi','zoneView','elView','imgErr','chkSet','accSug','efSet','efRefresh','cloud','setInvState','aziBad','tkSub','tkFilt','tkView','tkForm','tkPostpone','tnKind','mtForm','mtView','ndForm','ndKind','ndDone','vanEdit','lbPrint','printClose','lbScanLink','scanFind','openCode','scanClose','scanManual','ldOpen','ldDir','ldVan','ldScan','logiSet','efVan'];
   Object.keys(A).forEach(function(k){var f=A[k];if(typeof f!=='function'||SKIP.indexOf(k)>=0)return;A[k]=function(){var top=DEPTH===0;if(top)T0=Date.now();DEPTH++;try{return f.apply(this,arguments);}finally{DEPTH--;if(top&&DIRTY)auditNow();}};});})();
 /* ===== Sincronizare online live (Supabase) – conturi verificate de server (v0.10) ===== */
 var CLOUD=(function(){
@@ -2758,6 +2891,7 @@ var CLOUD=(function(){
 
   /* ---- aplică un rând venit de la server ---- */
   function applyRow(row,wholesale){
+    if(TVAPP){row=row&&tvRow(row);if(!row)return false;}
     if(!validRow(row)){try{console.warn('ESD: rând ignorat (formă greșită)',row&&row.collection,row&&row.id);}catch(e){}return false;}
     var c=row.collection,id=String(row.id),k=c+'|'+id;
     var keep=!!(wholesale&&KEEP&&KEEP[k]);if(keep&&(row.deleted||!BASE[k]))return false; /* modificare locală netrimisă: are prioritate */
@@ -2788,6 +2922,7 @@ var CLOUD=(function(){
   /* ---- descarcă modificările ---- */
   async function pull(wholesale){
     var cursor=wholesale?'':lastPull,total=0,changed=false,seenKeys={};
+    if(TVAPP&&wholesale)ARR.forEach(function(c){if(!TVC[c])S[c]=[];});
     if(cursor)cursor=new Date(Date.parse(cursor)-10000).toISOString();
     for(;;){
       var q=sb.from('records').select('*').order('updated_at',{ascending:true}).limit(500);
@@ -2828,6 +2963,7 @@ var CLOUD=(function(){
   async function push(fresh){
     fresh=fresh===true;
     if(!ready||!sb)return;
+    if(TVAPP){setStatus('ok');return;} /* panoul TV nu trimite niciodată nimic */
     var se=sess();if(UI.me&&se&&se.person!==UI.me){setStatus('login');return;}
     if(busy){again=true;return;}
     busy=true;
@@ -2963,7 +3099,7 @@ var CLOUD=(function(){
 
   function client(){
     if(!sb){
-      sb=window.supabase.createClient(URL_,KEYP,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'esd-auth',detectSessionInUrl:false}});
+      sb=window.supabase.createClient(URL_,KEYP,{auth:{persistSession:true,autoRefreshToken:true,storageKey:TVAPP?'esd-tv-auth':'esd-auth',detectSessionInUrl:false}});
     }
     if(!authHooked&&sb.auth.onAuthStateChange){authHooked=true;
       sb.auth.onAuthStateChange(function(ev){
@@ -3072,7 +3208,7 @@ var CLOUD=(function(){
     if(x.s){var d=await offKdf(pid,pw,x.s);if(d&&d===x.k)return x;}
     else if(x.h&&x.h===pwHash('OFF|'+pid+'|'+pw)){offSave(pid,pw,x.role,x.acc);return x;}}
     return null;}
-  async function offSave(pid,pw,role,acc){var r=new Uint8Array(16);crypto.getRandomValues(r);var salt=Array.prototype.map.call(r,function(x){return ('0'+x.toString(16)).slice(-2);}).join('');
+  async function offSave(pid,pw,role,acc){if(TVAPP)return;var r=new Uint8Array(16);crypto.getRandomValues(r);var salt=Array.prototype.map.call(r,function(x){return ('0'+x.toString(16)).slice(-2);}).join('');
     var k=await offKdf(pid,pw,salt),e=k?{s:salt,k:k,role:role,acc:acc}:{h:pwHash('OFF|'+pid+'|'+pw),role:role,acc:acc};
     var o=lsj(OFFK)||{};o[pid]=(o[pid]||[]).filter(function(x){return x.acc!==acc;});o[pid].push(e);lss(OFFK,o);}
   async function offlineLogin(pid,pw){
@@ -3091,6 +3227,7 @@ var CLOUD=(function(){
       if(res.why==='code'){try{localStorage.removeItem(CODEK);}catch(e){}showGate('Codul de echipă s-a schimbat. Cere-l de la administrator.');}
       return {ok:false,why:res.why||'bad'};
     }
+    if(TVAPP&&!hasAdmin(res.role,res.modes))return {ok:false,why:'tv'};
     var se=sess(),g=await sb.auth.getSession(),cur=g&&g.data&&g.data.session;
     if(!(cur&&se&&se.acc===res.account&&se.uid===cur.user.id)){
       if(ready&&se&&actor===se.person){try{await push();}catch(e){}}
@@ -3138,14 +3275,14 @@ var CLOUD=(function(){
     get session(){return sess();},
     get status(){return status;},get ready(){return ready;},get synced(){return SYNCED;},canon:canon,hs:hs};
 })();
-load();LAST=snap();try{restoreLogin();}catch(e){}render();try{CLOUD.start();}catch(e){}
+load();LAST=snap();try{restoreLogin();}catch(e){}render();setInterval(tvTick,1000);window.addEventListener('resize',function(){if(tvOn())tvFit();});try{CLOUD.start();}catch(e){}
 setTimeout(function(){try{if(UI.me&&CLOUD.ready)pushSync();}catch(e){}},8000);
 (function(){function chk(){var c=codeOf(location.hash);if(!c)return;try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}if(UI.profile)A.openCode(c);else{UI.pendingCode=c;toast('Intră în aplicație și se deschide eticheta '+c+'.');}}
   function nt(){if(location.hash==='#notif'){try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}if(UI.profile)A.go('more','notif');}}
   window.addEventListener('hashchange',function(){chk();nt();});chk();nt();
   try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',function(ev){if(ev.data&&ev.data.esd==='notif'&&UI.profile)A.go('more','notif');});}catch(e){}
   var r0=render;render=function(){r0();if(UI.profile&&UI.pendingCode){var c=UI.pendingCode;UI.pendingCode='';setTimeout(function(){A.openCode(c);},0);}};})();
-if(!window.__ESD_DEV){window.__esd={UI:{get profile(){return UI.profile;}}};}else window.__esd={toLogin:function(){keepClear();UI.profile=null;UI.me=null;closeModal();render();},keepGet:function(){return keepGet();},restore:function(){return restoreLogin();},cloud:CLOUD,myNotifs:function(){return myNotifs();},codeOf:codeOf,QR:QR,save:function(){save();},shortages:shortages,reload:function(){load();LAST=snap();render();},get state(){return S;},avail:avail,seed:seed,UI:UI,as:function(pid,role){UI.me=pid;UI.profile=role;UI.tab='inv';UI.more='';LAST=snap();render();},sha:sha256,blockers:blockers,merge3:merge3,reserved:reserved};
+if(!window.__ESD_DEV){window.__esd={UI:{get profile(){return UI.profile;}}};}else window.__esd={tvRow:tvRow,tvFit:tvFit,tvStop:tvStop,TV:TV,toLogin:function(){keepClear();UI.profile=null;UI.me=null;closeModal();render();},keepGet:function(){return keepGet();},restore:function(){return restoreLogin();},cloud:CLOUD,myNotifs:function(){return myNotifs();},codeOf:codeOf,QR:QR,save:function(){save();},shortages:shortages,reload:function(){load();LAST=snap();render();},get state(){return S;},avail:avail,seed:seed,UI:UI,as:function(pid,role){UI.me=pid;UI.profile=role;UI.tab='inv';UI.more='';LAST=snap();render();},sha:sha256,blockers:blockers,merge3:merge3,reserved:reserved};
 })();
 </script>
 <script>
