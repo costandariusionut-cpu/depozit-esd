@@ -228,6 +228,27 @@ nav.bottom button.on i .uic{stroke-width:2.2}
 .card{background:var(--card);border:0;border-radius:var(--r);padding:14px 16px;box-shadow:none;margin-bottom:10px}
 .card .row{gap:12px}
 .thumb{width:64px;height:64px;border-radius:12px;background:var(--card2)}
+/* v0.29: alegerea echipamentului cu poze */
+.pk-th{padding:0;border:0;background:none;flex:none;line-height:0;cursor:pointer}
+#picker,#pkzoom{position:fixed;inset:0;z-index:25;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
+#picker[hidden],#pkzoom[hidden]{display:none}
+#pkzoom{z-index:26;background:rgba(0,0,0,.94);justify-content:center;padding:calc(12px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom))}
+.pk-z{width:100%;max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.pk-big{display:block;width:100%;height:auto;max-height:62vh;object-fit:contain;border-radius:14px;background:#111}
+.pk-top{padding:calc(10px + env(safe-area-inset-top)) 14px 8px;border-bottom:.5px solid var(--sep)}
+.pk-top input{margin:10px 0 8px}.pk-top .chips{margin-bottom:0}
+#picker .x,#pkzoom .x{width:44px;height:44px;border-radius:50%;border:0;background:var(--card2);color:var(--ink);padding:0;flex:none}
+.pk-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 14px 16px}
+.pk-h{margin:14px 0 8px}
+.pk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pk-card{background:var(--card);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:inset 0 0 0 2px transparent}
+.pk-card.on{box-shadow:0 0 0 2px var(--acc)}.pk-card.off .pk-img{opacity:.45}
+.pk-img{position:relative;cursor:pointer;background:var(--card2);line-height:0}
+.pk-pic{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;display:block}
+.pk-n{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.7);color:#fff;border-radius:8px;padding:4px 7px;font-size:.75rem;line-height:1.2}
+.pk-b{padding:8px 10px;flex:1;overflow-wrap:anywhere}
+.pk-add{margin:0 10px 10px;min-height:44px}.pk-q{margin:0 10px 10px;justify-content:space-between}
+.pk-bot{padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:.5px solid var(--sep)}
 /* butoane: ținta minimă 44 px, textul încape mereu */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.45em;text-align:center;line-height:1.2;background:var(--card2);color:var(--ink);border:0;border-radius:var(--rs);padding:12px 18px;min-height:50px;font-size:1.0625rem;font-weight:600;letter-spacing:-.01em;white-space:normal;transition:transform .08s,filter .15s}
 .btn:active{transform:scale(.97);filter:brightness(1.15)}
@@ -362,12 +383,12 @@ function money(n){return (Math.round(n*100)/100).toLocaleString('ro-RO')+' lei';
 function $(id){return document.getElementById(id);}
 function accRes(r,okMsg){
   if(r&&r.ok){closeModal();toast(okMsg);render();return;}
-  var w=r&&r.why,M={net:'Fără legătură la server. Încearcă din nou cu internet.',exists:'Persoana are deja un cont cu acest rol.',dup:'Persoana are deja această parolă la alt rol.',secret:'Parola trebuie să aibă minim 6 caractere.',self:'Nu îți poți opri sau șterge propriul cont de administrator.',person:'Persoana nu există (încă) în datele comune.',missing:'Contul nu mai există.',role:'Rol necunoscut.'};
+  var w=r&&r.why,M={net:'Fără legătură la server. Încearcă din nou cu internet.',exists:'Persoana are deja un cont cu acest rol.',dup:'Persoana are deja această parolă la alt rol.',secret:'Parola trebuie să aibă minim 10 caractere.',self:'Nu îți poți opri sau șterge propriul cont de administrator.',person:'Persoana nu există (încă) în datele comune.',missing:'Contul nu mai există.',role:'Rol necunoscut.'};
   toast(M[w]||('Serverul a refuzat: '+((r&&r.m)||'eroare')),true);
 }
 function deny(){toast('Nu ai drept pentru această acțiune.',true);}
 function toast(m,bad){var t=document.createElement('div');t.textContent=m;if(bad)t.className='bad';$('toast').appendChild(t);setTimeout(function(){t.remove();},bad?4200:2400);}
-var VERSION='v0.28.1',SCHEMA=9;
+var VERSION='v0.29.0',SCHEMA=9;
 /* ---------- v0.28: iconițe simple (stil Apple / SF Symbols), în locul emoji-urilor colorate ---------- */
 var UIC={
  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
@@ -668,18 +689,57 @@ function recName(k,r){
   return r.name||r.id;
 }
 function saveRaw(){
-  try{localStorage.setItem(KEY,JSON.stringify(S));if(CLOUD)CLOUD.queue();}
+  try{if(CLOUD&&CLOUD.saveLocal){if(!CLOUD.saveLocal())throw new Error('plin');}else localStorage.setItem(KEY,JSON.stringify(S));if(CLOUD)CLOUD.queue();}
   catch(e){toast('Nu s-au putut salva datele (memoria browserului e plină). Folosește poze mai mici sau Resetează.',true);}
 }
 function save(){DIRTY=true;if(DEPTH===0)auditNow();else saveRaw();}
+/* v0.29: îmbinarea a două modificări făcute în același timp pe aceeași înregistrare.
+   b = varianta de la care au plecat amândoi, l = a mea, r = a colegului. Câmpurile schimbate doar de unul se păstrează; la același câmp rămâne a mea și se anunță. */
+function jcan(v){if(v===null||typeof v!=='object')return v===undefined?'null':JSON.stringify(v);if(Array.isArray(v))return '['+v.map(jcan).join(',')+']';return '{'+Object.keys(v).filter(function(k){return v[k]!==undefined;}).sort().map(function(k){return JSON.stringify(k)+':'+jcan(v[k]);}).join(',')+'}';}
+function merge3(b,l,r){
+  var con=[];
+  function isO(x){return !!x&&typeof x==='object'&&!Array.isArray(x);}
+  function keyed(a){var o={},ks=[];(a||[]).forEach(function(x){var k=isO(x)?String(x.id||x.code||x.item||jcan(x)):'='+jcan(x),n=k,i=1;while(n in o)n=k+'#'+(++i);o[n]=x;ks.push(n);});return {o:o,k:ks};}
+  function val(b,l,r,path){
+    var jb=jcan(b),jl=jcan(l),jr=jcan(r);
+    if(jl===jr||jr===jb)return l;if(jl===jb)return r;
+    if(Array.isArray(l)&&Array.isArray(r))return arr(Array.isArray(b)?b:[],l,r,path);
+    if(isO(l)&&isO(r))return obj(isO(b)?b:{},l,r,path);
+    if(con.indexOf(path)<0)con.push(path);return l;
+  }
+  function obj(b,l,r,path){var o={};Object.keys(r).concat(Object.keys(l)).forEach(function(k){if(k in o)return;var v=val(b[k],l[k],r[k],path||k);if(v!==undefined)o[k]=v;});return o;}
+  function arr(b,l,r,path){
+    var B=keyed(b),L=keyed(l),R=keyed(r),out=[],pre=[],seen=false;
+    R.k.forEach(function(k){
+      if(k in L.o)out.push(val(B.o[k],L.o[k],R.o[k],path));
+      else if(!(k in B.o))out.push(R.o[k]);
+      else if(jcan(R.o[k])!==jcan(B.o[k])){out.push(R.o[k]);if(con.indexOf(path)<0)con.push(path);}
+    });
+    L.k.forEach(function(k){
+      if(k in R.o){seen=true;return;}
+      if(k in B.o){if(jcan(L.o[k])===jcan(B.o[k]))return;if(con.indexOf(path)<0)con.push(path);}
+      (seen||!R.k.length?out:pre).push(L.o[k]);
+    });
+    return pre.concat(out);
+  }
+  var v=JSON.parse(JSON.stringify(obj(b||{},l,r,'')));
+  /* defecte raportate de doi oameni deodată: cantitatea urmează lista de perioade, ca să se adune */
+  if(v.mode==='qty'&&Array.isArray(v.outs)&&jcan(l.outs)!==jcan((b||{}).outs)&&jcan(r.outs)!==jcan((b||{}).outs)){
+    var sum=function(o,t){return ((o&&o.outs)||[]).reduce(function(n,x){return n+(x.t===t?(x.q||0):0);},0);};
+    [['defect','Defect'],['maint','Mentenanță']].forEach(function(z){v[z[0]]=Math.max(0,(l[z[0]]||0)+sum(v,z[1])-sum(l,z[1]));con=con.filter(function(x){return x!==z[0];});});
+  }
+  if(Array.isArray(v.photos)&&v.photos.length)v.photo=v.photos[0];
+  if(v.from&&v.to&&v.to<v.from){v.from=l.from;v.to=l.to;if(con.indexOf('from')<0)con.push('from');}
+  return {v:v,con:con};
+}
 function auditNow(){
-  DIRTY=false;
+  DIRTY=false;var olds=[];
   if(LAST===null||!UI.me){LAST=snap();saveRaw();return;}
   var cur=snap(),msgs=[];
   COLL.forEach(function(c){var k=c[0],lab=c[1],o=LAST[k]||{},n=cur[k]||{};
     Object.keys(n).forEach(function(id){
       if(!(id in o)){msgs.push('a adăugat '+lab.toLowerCase()+' «'+recName(k,JSON.parse(n[id]))+'»');}
-      else if(o[id]!==n[id]){var a=JSON.parse(o[id]),b=JSON.parse(n[id]),ch=[];Object.keys(b).concat(Object.keys(a)).forEach(function(f){if(ch.indexOf(f)<0&&JSON.stringify(a[f])!==JSON.stringify(b[f]))ch.push(f);});
+      else if(o[id]!==n[id]){olds.push([k+'|'+id,o[id]]);var a=JSON.parse(o[id]),b=JSON.parse(n[id]),ch=[];Object.keys(b).concat(Object.keys(a)).forEach(function(f){if(ch.indexOf(f)<0&&JSON.stringify(a[f])!==JSON.stringify(b[f]))ch.push(f);});
         var labs=[];ch.forEach(function(f){if(f==='zoneGuess')return;var l=(k==='accounts'&&f==='h')?'parolă':(KLAB[f]||f);if(labs.indexOf(l)<0)labs.push(l);});
         if(labs.length)msgs.push('a modificat '+lab.toLowerCase()+' «'+recName(k,b)+'» ('+labs.join(', ')+')');}});
     Object.keys(o).forEach(function(id){if(!(id in n))msgs.push('a șters '+lab.toLowerCase()+' «'+recName(k,JSON.parse(o[id]))+'»');});});
@@ -693,6 +753,7 @@ function auditNow(){
     if(!notified)notify('modificare',['sef','depozit','admin'],who+' ('+role+') '+shown[0]+(shown.length>1?' (+ '+(shown.length-1)+' altele)':''));
   }
   saveRaw();
+  if(CLOUD&&CLOUD.noteBase)CLOUD.noteBase(olds);
 }
 
 /* ---------- disponibilitate (un singur calcul) ---------- */
@@ -700,16 +761,29 @@ function totalQ(it){return it.mode==='unit'?it.units.length:it.total;}
 function bad(it,st){return it.mode==='unit'?it.units.filter(function(u){return u.state===st;}).length:(st==='Defect'?(it.defect||0):(it.maint||0));}
 function usable(it){return it.mode==='unit'?it.units.filter(function(u){return u.state==='Prezent';}).length:Math.max(0,it.total-(it.defect||0)-(it.maint||0));}
 function ov(a1,a2,b1,b2){return a1<=b2&&a2>=b1;}
-function reserved(itemId,from,to,ex){
-  var n=0;ex=ex||{};
-  S.rentals.forEach(function(r){if(r.returned||r.id===ex.rental)return;var end=r.to<today()?'9999-12-31':r.to;if(ov(r.from,end,from,to))r.lines.forEach(function(l){if(l.item===itemId)n+=l.qty;});});
-  S.events.forEach(function(e){if(e.id===ex.event)return;var g=evRange(e);if(ov(g[0],g[1],from,to))e.lines.forEach(function(l){if(l.item===itemId)n+=l.qty;});});
-  return n;
+/* v0.29: ce a plecat la un eveniment încheiat și n-a fost marcat întors rămâne ocupat; evenimentele fără scanări nu sunt afectate */
+var SLM={a:null,n:-1,l:null,m:{}};
+function scanLeft(eid){
+  var a=S.scans||[],last=a.length?a[a.length-1].id:'';
+  if(SLM.a!==a||SLM.n!==a.length||SLM.l!==last){var m={};a.forEach(function(s){var e=m[s.event]||(m[s.event]={});e[s.item]=(e[s.item]||0)+(s.dir==='in'?-s.qty:s.qty);});SLM={a:a,n:a.length,l:last,m:m};}
+  return SLM.m[eid]||null;
 }
+function evLeft(e){if(evRange(e)[1]>=today())return [];var m=scanLeft(e.id);return m?Object.keys(m).filter(function(k){return m[k]>0;}).map(function(k){return {item:k,qty:m[k]};}):[];}
+/* v0.29: cât e ocupat în cea mai încărcată zi din perioadă (înainte se adunau și rezervări care nu se suprapun între ele) */
+function reserved(itemId,from,to,ex){
+  var L=[],max=0;ex=ex||{};
+  function add(a,b,ls){if(ov(a,b,from,to))(ls||[]).forEach(function(l){if(l.item===itemId)L.push([a,b,l.qty]);});}
+  S.rentals.forEach(function(r){if(r.returned||r.id===ex.rental)return;add(r.from,r.to<today()?'9999-12-31':r.to,r.lines);});
+  S.events.forEach(function(e){if(e.id===ex.event)return;var g=evRange(e),lf=evLeft(e);add(g[0],g[1],e.lines);lf.forEach(function(l){add(addDays(g[1],1),'9999-12-31',[l]);});});
+  [from].concat(L.map(function(x){return x[0];})).forEach(function(d){if(d<from||d>to)return;var n=0;L.forEach(function(x){if(x[0]<=d&&x[1]>=d)n+=x[2];});if(n>max)max=n;});
+  return max;
+}
+/* un defect cu termen trecut nu se repară singur: rămâne indisponibil până îl marchează cineva reparat */
+function outBack(o,from){return !!(o&&o.until&&o.until>=today()&&o.until<from);}
 function usableP(it,from){
   var n=usable(it),outs=it.outs||[];
-  if(it.mode==='unit'){it.units.forEach(function(u){if(u.state!=='Prezent'){var o=outs.filter(function(x){return x.code===u.code;})[0];if(o&&o.until&&o.until<from)n++;}});}
-  else{var def=it.defect||0,mt=it.maint||0;outs.forEach(function(o){if(o.until&&o.until<from){var q=Math.min(o.q,o.t==='Defect'?def:mt);if(o.t==='Defect')def-=q;else mt-=q;n+=q;}});}
+  if(it.mode==='unit'){it.units.forEach(function(u){if(u.state!=='Prezent'){var o=outs.filter(function(x){return x.code===u.code;})[0];if(outBack(o,from))n++;}});}
+  else{var def=it.defect||0,mt=it.maint||0;outs.forEach(function(o){if(outBack(o,from)){var q=Math.min(o.q,o.t==='Defect'?def:mt);if(o.t==='Defect')def-=q;else mt-=q;n+=q;}});}
   return Math.min(n,totalQ(it));
 }
 function avail(it,from,to,ex){return Math.max(0,usableP(it,from)-reserved(it.id,from,to,ex));}
@@ -717,14 +791,15 @@ function blockers(it,from,to,ex){
   ex=ex||{};var L=[];
   S.rentals.forEach(function(r){if(r.returned||r.id===ex.rental)return;var end=r.to<today()?'9999-12-31':r.to;if(!ov(r.from,end,from,to))return;r.lines.forEach(function(l){if(l.item===it.id)L.push({k:'rent',t:'Închiriat: '+((client(r.client)||{}).name||'?'),from:r.from,to:r.to,q:l.qty});});});
   S.events.forEach(function(e){var g=evRange(e);if(e.id===ex.event||!ov(g[0],g[1],from,to))return;e.lines.forEach(function(l){if(l.item===it.id)L.push({k:'ev',t:'Eveniment: '+e.name,from:g[0],to:g[1],q:l.qty});});});
+  S.events.forEach(function(e){if(e.id===ex.event||to<=evRange(e)[1])return;evLeft(e).forEach(function(l){if(l.item===it.id)L.push({k:'left',t:'Neîntors de la: '+e.name,from:addDays(evRange(e)[1],1),to:'',q:l.qty});});});
   var outs=it.outs||[];
-  if(it.mode==='unit'){it.units.forEach(function(u){if(u.state==='Prezent')return;var o=outs.filter(function(x){return x.code===u.code;})[0];if(o&&o.until&&o.until<from)return;L.push({k:'stare',t:u.state+' ('+u.code+')'+(o&&o.note?': '+o.note:''),from:o?o.from:'',to:o?o.until:'',q:1});});}
-  else{var sum=0;outs.forEach(function(o){sum+=o.q;if(o.until&&o.until<from)return;L.push({k:'stare',t:o.t+(o.note?': '+o.note:''),from:o.from,to:o.until,q:o.q});});
+  if(it.mode==='unit'){it.units.forEach(function(u){if(u.state==='Prezent')return;var o=outs.filter(function(x){return x.code===u.code;})[0];if(outBack(o,from))return;L.push({k:'stare',t:u.state+' ('+u.code+')'+(o&&o.note?': '+o.note:''),from:o?o.from:'',to:o?o.until:'',q:1});});}
+  else{var sum=0;outs.forEach(function(o){sum+=o.q;if(outBack(o,from))return;L.push({k:'stare',t:o.t+(o.note?': '+o.note:''),from:o.from,to:o.until,q:o.q});});
     var rem=(it.defect||0)+(it.maint||0)-sum;if(rem>0)L.push({k:'stare',t:'Defect / mentenanță',from:'',to:'',q:rem});}
   L.sort(function(a,b){return (a.from||'0000')<(b.from||'0000')?-1:1;});return L;
 }
 function blockLine(b){
-  var per=b.k==='stare'?(b.to?'până la '+fmtS(b.to)+(b.from?' (din '+fmtS(b.from)+')':''):'fără dată de revenire'):fmtS(b.from)+'–'+fmtS(b.to);
+  var per=b.k==='left'?'din '+fmtS(b.from)+', până e marcat întors':b.k==='stare'?(b.to?(b.to<today()?'termen depășit: ':'până la ')+fmtS(b.to)+(b.from?' (din '+fmtS(b.from)+')':''):'fără dată de revenire'):fmtS(b.from)+'–'+fmtS(b.to);
   return '<div class="sm" style="padding:3px 0">• '+esc(b.t)+' · '+b.q+' buc · '+per+'</div>';
 }
 function blockersHtml(it,from,to,ex){var L=blockers(it,from,to,ex);return L.length?L.map(blockLine).join(''):'<div class="mut">Nimic: este liber în perioada aceasta.</div>';}
@@ -732,7 +807,7 @@ function blockersHtml(it,from,to,ex){var L=blockers(it,from,to,ex);return L.leng
 function shortages(){
   var t=today(),dd={},out=[];
   function add(id,from,to){if(to<t)return;var f=from<t?t:from;(dd[id]=dd[id]||{})[f]=1;}
-  S.events.forEach(function(e){var g=evRange(e);(e.lines||[]).forEach(function(l){add(l.item,g[0],g[1]);});});
+  S.events.forEach(function(e){var g=evRange(e);(e.lines||[]).forEach(function(l){add(l.item,g[0],g[1]);});evLeft(e).forEach(function(l){add(l.item,t,'9999-12-31');});});
   S.rentals.forEach(function(r){if(!r.returned)(r.lines||[]).forEach(function(l){add(l.item,r.from,r.to<t?'9999-12-31':r.to);});});
   Object.keys(dd).forEach(function(id){var it=item(id);if(!it)return;var w=null;
     Object.keys(dd[id]).sort().forEach(function(d){var miss=reserved(id,d,d)-usableP(it,d);if(miss>0&&(!w||miss>w.miss))w={it:it,day:d,miss:miss};});
@@ -782,11 +857,13 @@ function fsScale(){var k=fsKey();for(var i=0;i<FS.length;i++)if(FS[i][0]===k)ret
 function applyFs(){var k=fsKey(),px=(16*fsScale()).toFixed(2)+'px';var de=document.documentElement;if(de.style.fontSize!==px)de.style.fontSize=px;de.setAttribute('data-fs',k);if(UI.profile&&UI.me){try{localStorage.setItem('esd-fs',k);}catch(e){}}}
 function fsPicker(){var k=fsKey();return '<div class="card"><b>🔠 Mărime text</b><div class="mut sm">Se păstrează pentru contul tău, pe orice telefon.</div><div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px">'+FS.map(function(f){return '<button class="chip'+(f[0]===k?' on':'')+'" style="font-size:'+(f[2]).toFixed(2)+'rem" onclick="A.setFs(\''+f[0]+'\')">'+(f[0]===k?'✓ ':'')+f[1]+'</button>';}).join('')+'</div></div>';}
 function pref(k){var u=(S.prefs||{})[prefKey()]||{};if(k in u)return u[k]!==false;var r=(S.settings||{})[P()]||{};return r[k]!==false;}
-function notify(type,aud,text){S.notifs.unshift({id:uid('n'),type:type,aud:aud,text:text,at:Date.now()});if(S.notifs.length>120)S.notifs.length=120;}
+function notify(type,aud,text){if(aud.indexOf('depozit')>=0&&aud.indexOf('admin')<0)aud=aud.concat(['admin']); /* v0.29: rolul „depozit” nu mai are cont, deci anunță și administratorul */
+  S.notifs.unshift({id:uid('n'),type:type,aud:aud,text:text,at:Date.now()});if(S.notifs.length>120)S.notifs.length=120;}
+function seesRem(){return P()==='depozit'||isMgr();}
 function myNotifs(){
   var out=[];
   S.notifs.forEach(function(n){if(n.to){if(n.to.indexOf(UI.me)>=0&&pref(n.type))out.push({text:n.text,at:n.at,type:n.type});return;}if((n.aud.indexOf(P())>=0||(P()==='admin'&&n.aud.indexOf('depozit')>=0))&&pref(n.type))out.push({text:n.text,at:n.at,type:n.type});});
-  if(P()==='depozit'&&pref('reminder')){var day0=parse(today()).getTime();
+  if(seesRem()&&pref('reminder')){var day0=parse(today()).getTime();
     S.rentals.forEach(function(r){if(r.returned)return;var s=rstatus(r);if(s.c==='bad'||s.c==='warn'){var c=client(r.client);out.push({text:'Reminder retur: '+(c?c.name:'client')+' – '+s.t+', retur '+fmt(r.to),at:day0,type:'reminder'});}});
   }
   out.sort(function(a,b){return b.at-a.at;});return out;
@@ -794,7 +871,8 @@ function myNotifs(){
 
 /* ---------- modal ---------- */
 function openModal(title,body){$('modal').hidden=false;$('modal').innerHTML='<div class="sheet"><div class="sh-head"><b>'+esc(title)+'</b><button class="x" onclick="A.close()">✕</button></div><div class="sh-body" id="mbody">'+body+'</div></div>';}
-function closeModal(){$('modal').hidden=true;$('modal').innerHTML='';}
+function conMsg(t,con){var L=[];con.forEach(function(f){var x=KLAB[f]||f;if(L.indexOf(x)<0)L.push(x);});toast('ℹ️ '+t+(L.length?' Ați schimbat amândoi: '+L.join(', ')+'. Verifică, a rămas varianta ta.':' S-au păstrat ambele modificări.'),!!L.length);}
+function closeModal(){pkClose();$('modal').hidden=true;$('modal').innerHTML='';}
 function confirmBox(text,fn,okLabel){UI.pending=fn;openModal('Confirmare','<p>'+esc(text)+'</p><div class="row"><button class="btn block" onclick="A.close()">Nu</button><button class="btn danger block" onclick="A.yes()">'+esc(okLabel||'Da')+'</button></div>');}
 
 /* ---------- ecran principal ---------- */
@@ -998,13 +1076,43 @@ function evLinesHtml(){
   if(!ok)return '<div class="mut">Alege întâi perioada.</div>';
   var h='',RG=evRange(EF),F0=RG[0],T0r=RG[1];
   EF.lines.forEach(function(l,i){var it=item(l.item);if(!it)return;var mx=avail(it,F0,T0r,{event:EF.id});
-    h+='<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><div class="grow">'+esc(it.name)+issPill(it.id)+'<div class="mut sm">disponibile '+mx+'</div>'+issLines(it.id)+'</div><div class="qty"><button onclick="A.efQ('+i+',-1)">−</button><span>'+l.qty+'</span><button onclick="A.efQ('+i+',1)">+</button></div></div>';});
+    h+='<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)">'+pkThumb(it)+'<div class="grow">'+esc(it.name)+issPill(it.id)+'<div class="mut sm">disponibile '+mx+'</div>'+issLines(it.id)+'</div><div class="qty"><button onclick="A.efQ('+i+',-1)">−</button><span>'+l.qty+'</span><button onclick="A.efQ('+i+',1)">+</button></div></div>';});
   var used=EF.lines.map(function(l){return l.item;});
-  var opts=S.items.filter(function(it){return used.indexOf(it.id)<0&&avail(it,F0,T0r,{event:EF.id})>0;});
   var na=S.items.filter(function(it){return used.indexOf(it.id)<0&&avail(it,F0,T0r,{event:EF.id})===0;});
-  h+='<select id="ef-add" onchange="A.efAdd(this.value)" style="margin-top:8px"><option value="">+ Adaugă echipament…</option>'+DEPTS.map(function(dp){var g=opts.filter(function(it){return it.dept===dp;});return g.length?'<optgroup label="'+dp+'">'+g.map(function(it){return '<option value="'+it.id+'">'+esc(it.name)+' (disp. '+avail(it,F0,T0r,{event:EF.id})+')</option>';}).join('')+'</optgroup>':'';}).join('')+'</select>'+unavailHtml(na,F0,T0r,{event:EF.id});
+  h+=pkBtn('ev',EF.lines.length)+unavailHtml(na,F0,T0r,{event:EF.id});
   return h;
 }
+/* ---------- v0.29: alegerea echipamentului cu poze (închiriere și eveniment) ---------- */
+var PK=null;
+function pkThumb(it){return '<button type="button" class="pk-th" aria-label="Vezi poza: '+esc(it.name)+'" onclick="A.pkZoom(\''+it.id+'\',0)">'+pimg(it,'','thumb')+'</button>';}
+function pkBtn(kind,n){return '<button type="button" class="btn block" id="pk-open" style="margin-top:10px" onclick="A.pkOpen(\''+kind+'\')">🖼️ Alege echipament cu poze</button>'+(n?'':'<div class="mut sm" style="margin-top:6px">Se deschide lista cu poze și căutare.</div>');}
+function pkCtx(){
+  if(PK.kind==='ev'){var g=evRange(EF);return {f:g[0],t:g[1],ex:{event:EF.id},lines:EF.lines};}
+  return {f:R.from,t:R.to,ex:{},lines:R.lines};
+}
+function pkItems(){return S.items.filter(function(it){return PK.kind==='ev'||rentDeptOk(it);});}
+function pkQty(c,id){var l=c.lines.filter(function(x){return x.item===id;})[0];return l?l.qty:0;}
+function pkCard(it,c){
+  var av=avail(it,c.f,c.t,c.ex),q=pkQty(c,it.id),b=av?null:blockers(it,c.f,c.t,c.ex)[0],n=photosOf(it).length;
+  return '<div class="pk-img" role="button" tabindex="0" aria-label="Mărește poza: '+esc(it.name)+'" onclick="A.pkZoom(\''+it.id+'\',0)">'+pimg(it,'','pk-pic')+(n>1?'<span class="pk-n">'+n+' poze</span>':'')+'</div>'+
+    '<div class="pk-b"><b>'+esc(it.name)+'</b>'+issPill(it.id)+'<div class="sm '+(av?'mut':'')+'"'+(av?'':' style="color:var(--bad)"')+'>'+(av?'Libere: '+av+' din '+totalQ(it):'Indisponibil'+(b?' · '+esc(b.t):''))+'</div>'+issLines(it.id)+'</div>'+
+    (q?'<div class="qty pk-q"><button aria-label="Scoate unul" onclick="A.pkQ(\''+it.id+'\',-1)">−</button><span>'+q+'</span><button aria-label="Mai adaugă unul" onclick="A.pkQ(\''+it.id+'\',1)">+</button></div>'
+      :'<button class="btn small pk-add" '+(av?'':'disabled ')+'onclick="A.pkQ(\''+it.id+'\',1)">'+(av?'+ Adaugă':'Indisponibil')+'</button>');
+}
+function pkList(){
+  var c=pkCtx(),L=pkItems().filter(function(it){return (PK.dept==='Toate'||(PK.dept==='Alese'?pkQty(c,it.id)>0:it.dept===PK.dept))&&itemMatch(it,PK.q);}),h='';
+  if(!L.length)return '<div class="card mut">'+(PK.dept==='Alese'?'Nu ai ales nimic încă.':'Niciun articol găsit.')+'</div>';
+  DEPTS.forEach(function(d){var g=L.filter(function(it){return it.dept===d;});if(!g.length)return;
+    g=g.map(function(it){return {it:it,a:avail(it,c.f,c.t,c.ex)>0||pkQty(c,it.id)>0};});g=g.filter(function(x){return x.a;}).concat(g.filter(function(x){return !x.a;}));
+    h+='<h3 class="pk-h">'+esc(d)+'</h3><div class="pk-grid">'+g.map(function(x){return '<div class="pk-card'+(pkQty(c,x.it.id)?' on':'')+(x.a?'':' off')+'" id="pk-'+x.it.id+'">'+pkCard(x.it,c)+'</div>';}).join('')+'</div>';});
+  return h;
+}
+function pkChips(){var c=pkCtx(),ds=DEPTS.filter(function(d){return pkItems().some(function(it){return it.dept===d;});});
+  return (ds.length>1?['Toate'].concat(ds):['Toate']).concat(['Alese']).map(function(x){return '<div class="chip '+(PK.dept===x?'on':'')+'" onclick="A.pkDept(\''+x+'\')">'+x+(x==='Alese'&&c.lines.length?' ('+c.lines.length+')':'')+'</div>';}).join('');}
+function pkFoot(){var n=0,c=pkCtx();c.lines.forEach(function(l){n+=l.qty;});return n?'Gata · '+c.lines.length+(c.lines.length===1?' articol':' articole')+', '+n+' buc':'Gata';}
+function pkBox(id){var d=$(id);if(!d){d=document.createElement('div');d.id=id;document.body.appendChild(d);}d.hidden=false;return d;}
+function pkClose(){['pkzoom','picker'].forEach(function(x){var d=$(x);if(d){d.hidden=true;d.innerHTML='';}});PK=null;}
+function pkRefresh(){if(PK.kind==='ev')efRefresh();else{var b=$('rf-lines');if(b)b.innerHTML=rfLines();}}
 function unavailHtml(list,from,to,ex){
   if(!list.length)return '';
   return '<details style="margin-top:8px"><summary class="mut sm" style="cursor:pointer">Indisponibile în perioada aleasă ('+list.length+')</summary>'+list.map(function(it){return '<div style="padding:6px 0;border-bottom:1px solid var(--line)"><b>'+esc(it.name)+'</b>'+blockersHtml(it,from,to,ex)+'</div>';}).join('')+'</details>';
@@ -1014,6 +1122,7 @@ function evFormOpen(id,date,preset){
   if(e&&!canEvEdit(e)){toast('Nu poți edita acest eveniment.',true);return;}
   var d=date||today();
   EF=preset?preset:e?{id:e.id,name:e.name,loc:e.loc,from:e.from,to:e.to,resp:e.resp,team:e.team.slice(),notes:e.notes,lines:e.lines.map(function(l){return {item:l.item,qty:l.qty};}),logi:cp(e.logi||{}),vans:(e.vans||[]).slice()}:{id:null,name:'',loc:'',from:d,to:d,resp:UI.me,team:[UI.me],notes:'',lines:[],logi:{},vans:[]};
+  if(e&&!preset)EF.base=JSON.stringify(e);
   var h='<label>Nume eveniment</label><input id="ef-name" value="'+esc(EF.name)+'" oninput="A.efSet(\'name\',this.value)" maxlength="120">'+
   '<label>Locație</label><input id="ef-loc" value="'+esc(EF.loc)+'" oninput="A.efSet(\'loc\',this.value)" maxlength="160">'+
   '<div class="row"><div class="grow"><label>De la</label><input type="date" id="ef-from" value="'+esc(EF.from)+'" onchange="A.efDate(\'from\',this.value)"></div><div class="grow"><label>Până la</label><input type="date" id="ef-to" value="'+esc(EF.to)+'" onchange="A.efDate(\'to\',this.value)"></div></div>'+
@@ -1080,11 +1189,10 @@ function rfLines(){
   var ok=validDate(R.from)&&validDate(R.to)&&R.to>=R.from;if(!ok)return '<div class="banner bad">Perioadă invalidă: data de sfârșit trebuie să fie după cea de început.</div>';
   var d=days(R.from,R.to),tot=0;var h='<b>Articole</b>';
   R.lines.forEach(function(l,i){var it=item(l.item);if(!it)return;var mx=avail(it,R.from,R.to);tot+=l.qty*(l.price||0)*d;
-    h+='<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="row"><div class="grow">'+esc(it.name)+issPill(it.id)+'<div class="mut sm">disponibile în perioadă: '+mx+'</div>'+issLines(it.id)+'</div><div class="qty"><button onclick="A.rfQ('+i+',-1)">−</button><span>'+l.qty+'</span><button onclick="A.rfQ('+i+',1)">+</button></div></div>'+
+    h+='<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="row">'+pkThumb(it)+'<div class="grow">'+esc(it.name)+issPill(it.id)+'<div class="mut sm">disponibile în perioadă: '+mx+'</div>'+issLines(it.id)+'</div><div class="qty"><button onclick="A.rfQ('+i+',-1)">−</button><span>'+l.qty+'</span><button onclick="A.rfQ('+i+',1)">+</button></div></div>'+
     (isSef()?'<div class="row" style="margin-top:6px"><div class="grow mut sm">Preț / zi (lei)</div><input type="number" min="0" step="1" style="width:110px" value="'+(l.price==null?'':l.price)+'" placeholder="de completat" onchange="A.rfPrice('+i+',this.value)"></div>':'')+'</div>';});
   var used=R.lines.map(function(l){return l.item;});
-  var opts=S.items.filter(function(it){return used.indexOf(it.id)<0&&avail(it,R.from,R.to)>0&&rentDeptOk(it);});
-  h+='<select style="margin-top:10px" onchange="A.rfAdd(this.value)"><option value="">+ Adaugă articol…</option>'+DEPTS.map(function(dp){var g=opts.filter(function(it){return it.dept===dp;});return g.length?'<optgroup label="'+dp+'">'+g.map(function(it){return '<option value="'+it.id+'">'+esc(it.name)+' (disp. '+avail(it,R.from,R.to)+')</option>';}).join('')+'</optgroup>':'';}).join('')+'</select>';
+  h+=pkBtn('rent',R.lines.length);
   h+=unavailHtml(S.items.filter(function(it){return used.indexOf(it.id)<0&&avail(it,R.from,R.to)===0&&rentDeptOk(it);}),R.from,R.to);
   if(P()==='tehnician'&&myDept())h+='<div class="mut sm" style="margin-top:6px">Poți închiria echipamentul secțiunii tale: '+esc(myDept())+'.</div>';
   h+=isSef()?'<div class="tot" style="margin-top:12px">Total: '+money(tot)+' <span class="mut sm">('+d+' zile)</span>'+(R.lines.some(function(l){return l.price==null;})?' <span class="pill warn">prețuri lipsă</span>':'')+'</div>':'<div class="banner" style="margin-top:12px">💰 Prețul îl completează Mario sau Alin după ce salvezi. Ei primesc notificare. <span class="mut sm">('+d+' zile)</span></div>';
@@ -1546,8 +1654,25 @@ var A={
   efSet:function(k,v,refresh){EF[k]=v;if(refresh){if(k==='resp'&&EF.team.indexOf(v)<0)EF.team.push(v);efRefresh();}},
   efDate:function(k,v){if(!validDate(v)){toast('Dată invalidă.',true);return;}EF[k]=v;if(k==='from'&&EF.to<v){EF.to=v;$('ef-to').value=v;}efRefresh();},
   efTeam:function(pid,on){var i=EF.team.indexOf(pid);if(on&&i<0)EF.team.push(pid);if(!on&&i>=0)EF.team.splice(i,1);$('ef-warn').innerHTML=busyWarn();},
-  efAdd:function(id){if(!id)return;EF.lines.push({item:id,qty:1});efRefresh();issWarn(id);},
-  efQ:function(i,d){var l=EF.lines[i];var it=item(l.item);var mx=avail(it,EF.from,EF.to,{event:EF.id});var n=l.qty+d;if(n<=0){EF.lines.splice(i,1);}else if(n>mx){toast('Nu sunt disponibile mai mult de '+mx+' în perioadă.',true);return;}else l.qty=n;efRefresh();},
+  pkOpen:function(kind){
+    if(kind==='ev'?!EF:!R)return;PK={kind:kind,q:'',dept:'Toate'};var c=pkCtx();
+    pkBox('picker').innerHTML='<div class="pk-top"><div class="row"><div class="grow"><b>Alege echipament</b><div class="mut sm">'+fmt(c.f)+(c.t!==c.f?' – '+fmt(c.t):'')+' · atinge poza ca s-o mărești</div></div><button class="x" aria-label="Închide" onclick="A.pkClose()">✕</button></div>'+
+      '<input type="search" id="pk-s" placeholder="Caută: nume, categorie…" oninput="A.pkSearch(this.value)"><div class="chips" id="pk-c">'+pkChips()+'</div></div><div class="pk-body" id="pk-l">'+pkList()+'</div><div class="pk-bot"><button class="btn primary block" id="pk-f" onclick="A.pkClose()">'+pkFoot()+'</button></div>';
+  },
+  pkClose:function(){pkClose();},
+  pkSearch:function(v){if(!PK)return;PK.q=v;$('pk-l').innerHTML=pkList();$('pk-l').scrollTop=0;},
+  pkDept:function(d){if(!PK)return;PK.dept=d;$('pk-c').innerHTML=pkChips();$('pk-l').innerHTML=pkList();$('pk-l').scrollTop=0;},
+  pkQ:function(id,d){if(!PK)return;var it=item(id);if(!it)return;var c=pkCtx(),i=-1;c.lines.forEach(function(l,k){if(l.item===id)i=k;});
+    if(i<0){if(d<0)return;if(avail(it,c.f,c.t,c.ex)<1){toast('Nu este disponibil în perioadă.',true);return;}A[PK.kind==='ev'?'efAdd':'rfAdd'](id);}else A[PK.kind==='ev'?'efQ':'rfQ'](i,d);
+    c=pkCtx();var e=$('pk-'+id);if(e){e.innerHTML=pkCard(it,c);e.className='pk-card'+(pkQty(c,id)?' on':'');}$('pk-c').innerHTML=pkChips();$('pk-f').textContent=pkFoot();},
+  pkZoom:function(id,i){var it=item(id);if(!it)return;var P=photosOf(it),n=P.length;i=n?((i%n)+n)%n:0;
+    pkBox('pkzoom').innerHTML='<div class="pk-z"><div class="row"><b class="grow">'+esc(it.name)+'</b><button class="x" aria-label="Închide poza" onclick="A.pkZoomClose()">✕</button></div>'+
+      (n?'<img class="pk-big" alt="'+esc(it.name)+'" src="'+esc(P[i])+'">':pimg(it,'','pk-big')+'<div class="mut sm" style="text-align:center">'+(it.ref?'Poză de referință de pe internet, nu e echipamentul nostru.':'Nu are încă o poză.')+'</div>')+
+      (n>1?'<div class="row"><button class="btn" aria-label="Poza anterioară" onclick="A.pkZoom(\''+id+'\','+(i-1)+')">‹</button><div class="grow" style="text-align:center">'+(i+1)+' / '+n+'</div><button class="btn" aria-label="Poza următoare" onclick="A.pkZoom(\''+id+'\','+(i+1)+')">›</button></div>':'')+
+      '<div class="mut sm">'+esc(it.dept)+' · '+esc(it.cat)+'</div>'+issLines(id)+'</div>';},
+  pkZoomClose:function(){var d=$('pkzoom');if(d){d.hidden=true;d.innerHTML='';}},
+  efAdd:function(id){if(!id||EF.lines.some(function(l){return l.item===id;}))return;EF.lines.push({item:id,qty:1});efRefresh();issWarn(id);},
+  efQ:function(i,d){var l=EF.lines[i];var it=item(l.item);var rg=evRange(EF),mx=avail(it,rg[0],rg[1],{event:EF.id});var n=l.qty+d;if(n<=0){EF.lines.splice(i,1);}else if(n>mx){toast('Nu sunt disponibile mai mult de '+mx+' în perioadă.',true);return;}else l.qty=n;efRefresh();},
   efSave:function(){
     var name=EF.name.trim();if(!name){toast('Numele evenimentului este obligatoriu.',true);return;}
     if(!validDate(EF.from)||!validDate(EF.to)||EF.to<EF.from){toast('Perioadă invalidă.',true);return;}
@@ -1556,7 +1681,8 @@ var A={
     var RG=evRange(EF);for(var i=0;i<EF.lines.length;i++){var l=EF.lines[i],it=item(l.item);if(!it||!(l.qty>=1)||l.qty>avail(it,RG[0],RG[1],{event:EF.id})){toast('Echipament indisponibil sau cantitate invalidă: '+(it?it.name:'?'),true);return;}}
     var team=EF.team.filter(function(p){return person(p);});if(team.indexOf(EF.resp)<0)team.push(EF.resp);
     var ob={name:name,loc:EF.loc.trim(),from:EF.from,to:EF.to,resp:EF.resp,team:team,notes:EF.notes.trim(),lines:EF.lines.map(function(l){return {item:l.item,qty:l.qty};}),logi:cp(EF.logi||{}),vans:(EF.vans||[]).slice()};var when=fmt(EF.from)+(EF.to!==EF.from?' – '+fmt(EF.to):'')+(EF.loc.trim()?', '+EF.loc.trim():'');
-    if(EF.id){var e=evt(EF.id);if(!e){toast('Evenimentul a fost șters între timp de altcineva.',true);return;}if(!canEvEdit(e)){deny();return;}var was=e.team.concat([e.resp]);Object.keys(ob).forEach(function(k){e[k]=ob[k];});notifyP('echipa',team.filter(function(p){return was.indexOf(p)<0;}),pname(UI.me)+' te-a pus la evenimentul „'+name+'” ('+when+')');notify('eveniment',['sef','depozit','resp','tehnician'],'Eveniment modificat: '+name+' (de '+pname(UI.me)+')');}
+    if(EF.id){var e=evt(EF.id);if(!e){toast('Evenimentul a fost șters între timp de altcineva.',true);return;}if(!canEvEdit(e)){deny();return;}var was=e.team.concat([e.resp]);if(EF.base&&EF.base!==JSON.stringify(e)){var b0=JSON.parse(EF.base),mine={};['name','loc','from','to','resp','team','notes','lines','logi','vans'].forEach(function(k){if(b0[k]===undefined&&(k==='logi'||k==='vans'))b0[k]=k==='vans'?[]:{};});Object.keys(b0).forEach(function(k){mine[k]=b0[k];});Object.keys(ob).forEach(function(k){mine[k]=ob[k];});
+        var mg=merge3(b0,mine,e);Object.keys(ob).forEach(function(k){if(mg.v[k]!==undefined)ob[k]=mg.v[k];});conMsg('Un coleg a modificat și el evenimentul „'+name+'” cât îl editai.',mg.con);}Object.keys(ob).forEach(function(k){e[k]=ob[k];});notifyP('echipa',team.filter(function(p){return was.indexOf(p)<0;}),pname(UI.me)+' te-a pus la evenimentul „'+name+'” ('+when+')');notify('eveniment',['sef','depozit','resp','tehnician'],'Eveniment modificat: '+name+' (de '+pname(UI.me)+')');}
     else{ob.id=uid('e_');ob.createdBy=UI.me;S.events.push(ob);notifyP('echipa',team,pname(UI.me)+' te-a pus la evenimentul „'+name+'” ('+when+')'+(ob.resp!==UI.me?', responsabil '+pname(ob.resp):''));notify('eveniment',['sef','depozit','resp','tehnician'],'Eveniment nou: '+name+', creat de '+pname(UI.me)+', responsabil '+pname(ob.resp));}
     save();closeModal();EF=null;toast('Eveniment salvat.');render();
   },
@@ -1609,7 +1735,7 @@ var A={
   rfSet:function(k,v){R[k]=v;},
   rfDate:function(k,v){if(!validDate(v)){toast('Dată invalidă.',true);return;}R[k]=v;if(k==='from'&&R.to<v)R.to=v;
     R.lines=R.lines.filter(function(l){var it=item(l.item);return it&&avail(it,R.from,R.to)>0;});R.lines.forEach(function(l){var mx=avail(item(l.item),R.from,R.to);if(l.qty>mx)l.qty=mx;});render();},
-  rfAdd:function(id){if(!id)return;var it=item(id);if(!rentDeptOk(it)){deny();return;}R.lines.push({item:id,qty:1,price:isSef()?it.price:null});$('rf-lines').innerHTML=rfLines();issWarn(id);},
+  rfAdd:function(id){if(!id)return;var it=item(id);if(!rentDeptOk(it)){deny();return;}if(R.lines.some(function(l){return l.item===id;}))return;R.lines.push({item:id,qty:1,price:isSef()?it.price:null});$('rf-lines').innerHTML=rfLines();issWarn(id);},
   rfQ:function(i,d){var l=R.lines[i];var mx=avail(item(l.item),R.from,R.to);var n=l.qty+d;if(n<=0)R.lines.splice(i,1);else if(n>mx){toast('Nu sunt disponibile mai mult de '+mx+' în perioadă.',true);return;}else l.qty=n;$('rf-lines').innerHTML=rfLines();},
   rfPrice:function(i,v){if(!isSef()){deny();return;}if(String(v).trim()===''){R.lines[i].price=null;$('rf-lines').innerHTML=rfLines();return;}var p=parseFloat(v);if(isNaN(p)||p<0){toast('Prețul trebuie să fie 0 sau mai mare.',true);}else R.lines[i].price=p;$('rf-lines').innerHTML=rfLines();},
   rfSave:function(){
@@ -2072,7 +2198,7 @@ function loadView(){
   var h='<button class="btn back" onclick="A.go(\'ev\')">‹ Evenimente</button><h2 style="margin-bottom:2px">'+esc(e.name)+'</h2><div class="mut sm">'+fmt(e.from)+(e.to!==e.from?' – '+fmt(e.to):'')+' · '+esc(e.loc||'')+'</div>'+logiSummary(e);
   h+='<div class="seg" style="margin-top:10px"><div class="chip '+(dir==='out'?'on':'')+'" onclick="A.ldDir(\'out\')">⬆ Plecare din depozit</div><div class="chip '+(dir==='in'?'on':'')+'" onclick="A.ldDir(\'in\')">⬇ Întoarcere în depozit</div></div>';
   h+='<label style="margin-top:4px">În ce dubă '+(dir==='out'?'încarci':'a venit')+'?</label><div class="seg">'+vans().map(function(v){return '<div class="chip '+(v===van?'on':'')+'" onclick="A.ldVan(\''+esc(v).replace(/'/g,'')+'\')">🚐 '+esc(v)+'</div>';}).join('')+'</div>';
-  h+='<button class="btn primary block" style="margin:8px 0" onclick="A.ldScan()" '+(van?'':'disabled')+'>📷 Scanează etichete'+(van?' → '+esc(van):'')+'</button>'+(van?'':'<div class="mut sm">Alege întâi duba.</div>');
+  h+='<button class="btn primary block" style="margin:8px 0" onclick="A.ldScan()" '+(van?'':'disabled')+'>📷 Scanează etichete'+(van?' → '+esc(van):'')+'</button>'+(van?'<button class="btn block" style="margin:0 0 8px" onclick="A.ldAll()">'+(dir==='out'?'✓ Tot ce a rămas e încărcat':'✓ Tot ce a rămas s-a întors')+'</button>':'<div class="mut sm">Alege întâi duba.</div>');
   var need=loadNeed(e,dir),cnt=loadCount(e,dir),S2=scansOf(e.id,dir),tot=0,got=0;
   var ids=Object.keys(need);
   if(!ids.length)return h+'<div class="card mut">Evenimentul nu are echipament pe listă.</div>';
@@ -2082,7 +2208,7 @@ function loadView(){
     var units=S2.filter(function(s){return s.item===id&&s.unit;}).map(function(s){return s.unit;});
     var okc=c>=n;
     h+='<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="grow"><b>'+(okc?'✅ ':'')+esc(it?it.name:'(șters)')+'</b>'+(it?issPill(it.id)+issLines(it.id):'')+'<div class="mut sm">'+Object.keys(byV).map(function(v){return esc(v)+': '+byV[v];}).join(' · ')+(units.length?' · '+units.map(esc).join(', '):'')+(labelsOf(id).length?'':' · fără etichete')+'</div></div>'+
-      '<div style="text-align:right"><div style="font-size:1.125rem;font-weight:800;color:'+(okc?'var(--ok)':c?'var(--warn)':'var(--mut)')+'">'+c+' / '+n+'</div>'+(van?'<div class="qty" style="margin-top:4px"><button onclick="A.ldManual(\''+id+'\',-1)">−</button><button onclick="A.ldManual(\''+id+'\',1)">+</button></div>':'')+'</div></div>';});
+      '<div style="text-align:right"><div style="font-size:1.125rem;font-weight:800;color:'+(okc?'var(--ok)':c?'var(--warn)':'var(--mut)')+'">'+c+' / '+n+'</div>'+(van?'<div class="qty" style="margin-top:4px"><button onclick="A.ldManual(\''+id+'\',-1)">−</button><button onclick="A.ldManual(\''+id+'\',1)">+</button></div>'+(okc?'':'<button class="btn small" style="margin-top:6px;min-height:44px" onclick="A.ldAll(\''+id+'\')">Toate</button>'):'')+'</div></div>';});
   h+='</div>';
   var pct=tot?Math.round(got*100/tot):0;
   h=h.replace('<div class="card" style="padding:6px 12px">','<div class="card"><div class="row"><b class="grow">'+(dir==='out'?'Încărcat':'Întors')+': '+got+' / '+tot+' bucăți</b><b>'+pct+'%</b></div><div style="height:8px;background:var(--line);border-radius:4px;margin-top:6px"><div style="height:8px;width:'+pct+'%;background:'+(pct===100?'var(--ok)':'var(--acc)')+';border-radius:4px"></div></div>'+(pct===100?'<div style="margin-top:6px;color:var(--ok);font-weight:700">'+(dir==='out'?'Tot echipamentul e încărcat.':'Tot echipamentul s-a întors.')+'</div>':'')+'</div><div class="card" style="padding:6px 12px">');
@@ -2230,6 +2356,12 @@ var A2={
     try{if(!r.ok&&navigator.vibrate)navigator.vibrate([40,60,40]);}catch(x){}
     render();
   },
+  ldAll:function(itemId){var e=evt(UI.loadEv);if(!e)return;var dir=UI.loadDir||'out',need=loadNeed(e,dir),cnt=loadCount(e,dir);
+    var ids=Object.keys(need).filter(function(k){return (!itemId||k===itemId)&&need[k]>(cnt[k]||0);});if(!ids.length){toast('Nu a mai rămas nimic de marcat.');return;}
+    if(!UI.loadVan){toast('Alege întâi duba.',true);return;}
+    var go=function(){var n=0;ids.forEach(function(k){var q=loadNeed(e,dir)[k]-(loadCount(e,dir)[k]||0);if(q>0&&loadRecord(e,k,'','',q).ok)n+=q;});toast('✓ '+n+' bucăți marcate → '+UI.loadVan);render();};
+    if(itemId){go();return;}var tot=0;ids.forEach(function(k){tot+=need[k]-(cnt[k]||0);});
+    confirmBox((dir==='out'?'Marchezi ca încărcate':'Marchezi ca întoarse')+' toate cele '+tot+' bucăți rămase, în '+UI.loadVan+'? Se poate anula din „Ultimele scanări”.',function(){closeModal();go();},'Da, toate');},
   ldManual:function(itemId,d){var e=evt(UI.loadEv);if(!e)return;
     if(d>0){var r=loadRecord(e,itemId,'','',1);if(!r.ok)toast(r.msg,true);render();return;}
     var mine=scansOf(e.id,UI.loadDir||'out').filter(function(s){return s.item===itemId&&s.van===UI.loadVan;}).sort(function(a,b){return b.at-a.at;});
@@ -2404,7 +2536,7 @@ var NGROUPS=[{id:'me',i:'🙋',t:'Pentru mine',d:'Când ești pus la un evenimen
   {id:'eq',i:'📦',t:'Echipament',d:'Defecte, mentenanță, mențiuni pe echipament și necesar',k:['defect','necesar']},
   {id:'pv',i:'📝',t:'Procese verbale',d:'Predări de echipament și semnături',k:['pv']},
   {id:'mod',i:'✏️',t:'Modificări',d:'Orice schimbare făcută de colegi (multe)',k:['modificare']}];
-function nKeys(){return Object.keys(NTYPES).filter(function(k){return k!=='anunt'&&!(k==='reminder'&&P()!=='depozit');});}
+function nKeys(){return Object.keys(NTYPES).filter(function(k){return k!=='anunt'&&!(k==='reminder'&&!seesRem());});}
 function nIcon(t){if(t==='anunt')return '📣';var g=NGROUPS.filter(function(g){return g.k.indexOf(t)>=0;})[0];return g?g.i:'🔔';}
 function nSettingsHtml(){var ks=nKeys();
   var h='<div class="mut sm">Alegi ce vrei să primești pe acest cont, pe telefon și în listă.</div><div class="row" style="margin:10px 0;flex-wrap:wrap"><button class="btn small" onclick="A.nPreset(\'all\')">Toate</button><button class="btn small" onclick="A.nPreset(\'imp\')">Doar importante</button><button class="btn small" onclick="A.nPreset(\'me\')">Doar ce mă privește</button></div>';
@@ -2513,9 +2645,9 @@ Object.keys(A5).forEach(function(k){A2[k]=A5[k];});
 Object.keys(A2).forEach(function(k){A[k]=A2[k];});
 
 window.A=A;
-document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal();});
+document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;var z=$('pkzoom'),p=$('picker');if(z&&!z.hidden)A.pkZoomClose();else if(p&&!p.hidden)pkClose();else closeModal();});
 $('modal').addEventListener('click',function(e){if(e.target===$('modal'))closeModal();});
-(function(){var SKIP=['login','logout','signout','mode','tcSug','tcSave','ifPhoto','phView','invExport','evPrint','backup','pushOn','pushOff','go','close','setQ','setDept','setInvDate','mapQ','mapHi','zoneView','elView','imgErr','chkSet','accSug','efSet','efRefresh','cloud','setInvState','aziBad','tkSub','tkFilt','tkView','tkForm','tkPostpone','tnKind','mtForm','mtView','ndForm','ndKind','ndDone','vanEdit','lbPrint','printClose','lbScanLink','scanFind','openCode','scanClose','scanManual','ldOpen','ldDir','ldVan','ldScan','logiSet','efVan'];
+(function(){var SKIP=['pkOpen','pkClose','pkSearch','pkDept','pkQ','pkZoom','pkZoomClose','login','logout','signout','mode','tcSug','tcSave','ifPhoto','phView','invExport','evPrint','backup','pushOn','pushOff','go','close','setQ','setDept','setInvDate','mapQ','mapHi','zoneView','elView','imgErr','chkSet','accSug','efSet','efRefresh','cloud','setInvState','aziBad','tkSub','tkFilt','tkView','tkForm','tkPostpone','tnKind','mtForm','mtView','ndForm','ndKind','ndDone','vanEdit','lbPrint','printClose','lbScanLink','scanFind','openCode','scanClose','scanManual','ldOpen','ldDir','ldVan','ldScan','logiSet','efVan'];
   Object.keys(A).forEach(function(k){var f=A[k];if(typeof f!=='function'||SKIP.indexOf(k)>=0)return;A[k]=function(){var top=DEPTH===0;if(top)T0=Date.now();DEPTH++;try{return f.apply(this,arguments);}finally{DEPTH--;if(top&&DIRTY)auditNow();}};});})();
 /* ===== Sincronizare online live (Supabase) – conturi verificate de server (v0.10) ===== */
 var CLOUD=(function(){
@@ -2524,7 +2656,7 @@ var CLOUD=(function(){
   /* biblioteca oficială Supabase, versiune fixă, verificată prin amprentă (SRI) */
   var LIB_URL='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.min.js';
   var LIB_SRI='sha384-gnyZit14c5lnGcarmA166QQjjJXpucw25ogZXuwH3HxxY904zHkBqmxVpelsPorb';
-  var CODEK='esd-team-code',SYNCK='esd-synced-v1',PULLK='esd-lastpull-v1',SESSK='esd-sess-v1',PEOPLEK='esd-people-v1',OFFK='esd-off-v1';
+  var CODEK='esd-team-code',SYNCK='esd-synced-v1',PULLK='esd-lastpull-v1',SESSK='esd-sess-v1',PEOPLEK='esd-people-v1',OFFK='esd-off-v1',BASEK='esd-base-v1';
   var SERVER_ONLY={accounts:1},INSERT_ONLY={audit:1,notifs:1};
   var ARR=['items','events','rentals','clients','persons','payments','shelves','zones','accounts','audit','notifs','tasks','tnotes','meetings','needs','labels','scans','pvs','issues','announces'];
   var COLS={issues:1,announces:1,pvs:1,tasks:1,tnotes:1,meetings:1,needs:1,labels:1,scans:1,items:1,events:1,rentals:1,clients:1,persons:1,payments:1,shelves:1,zones:1,accounts:1,audit:1,notifs:1,seen:1,prefs:1,meta:1};
@@ -2618,11 +2750,17 @@ var CLOUD=(function(){
     if(LAST&&LAST[c])delete LAST[c][id];
   }
 
+  /* ---- v0.29: varianta de la care a plecat modificarea mea netrimisă, ca să se poată îmbina cu a unui coleg ---- */
+  var BASE=lsj(BASEK)||{},FLY={},baseDirty=false,MERGEC={};COLL.forEach(function(c){MERGEC[c[0]]=1;});
+  function setBase(k,j){if(j==null){if(k in BASE){delete BASE[k];baseDirty=true;}}else if(BASE[k]!==j){BASE[k]=j;baseDirty=true;}}
+  function saveBase(){if(!baseDirty)return;baseDirty=false;try{if(Object.keys(BASE).length)localStorage.setItem(BASEK,JSON.stringify(BASE));else localStorage.removeItem(BASEK);}catch(e){try{localStorage.removeItem(BASEK);}catch(x){}}}
+  function noteBase(L){if(!linked())return;(L||[]).forEach(function(x){if(!(x[0] in BASE)&&SYNCED[x[0]]&&hs(canon(JSON.parse(x[1])))===SYNCED[x[0]])setBase(x[0],x[1]);});saveBase();}
+
   /* ---- aplică un rând venit de la server ---- */
   function applyRow(row,wholesale){
     if(!validRow(row)){try{console.warn('ESD: rând ignorat (formă greșită)',row&&row.collection,row&&row.id);}catch(e){}return false;}
     var c=row.collection,id=String(row.id),k=c+'|'+id;
-    if(wholesale&&KEEP&&KEEP[k])return false; /* modificare locală netrimisă: are prioritate */
+    var keep=!!(wholesale&&KEEP&&KEEP[k]);if(keep&&(row.deleted||!BASE[k]))return false; /* modificare locală netrimisă: are prioritate */
     var cur=localGet(c,id);
     var lh=cur===undefined?undefined:hs(canon(cur)),sh=SYNCED[k];
     if(row.deleted){
@@ -2631,13 +2769,21 @@ var CLOUD=(function(){
       return false;
     }
     var rh=hs(canon(row.data));
-    if(lh===rh){SYNCED[k]=rh;return false;}
+    if(lh===rh){SYNCED[k]=rh;setBase(k,null);return false;}
+    if(!wholesale&&sh===rh)return false; /* nimic nou de la server; modificarea mea așteaptă trimiterea */
+    if(FLY[k]&&FLY[k].h===rh){SYNCED[k]=rh;setBase(k,FLY[k].j);return false;} /* ecoul propriei trimiteri, iar între timp am mai modificat */
     var ok=cur===undefined?(sh===undefined||wholesale):(wholesale||lh===sh);
-    if(ok){setLocal(c,id,row.data);SYNCED[k]=rh;return true;}
+    if(ok&&!keep){setLocal(c,id,row.data);SYNCED[k]=rh;setBase(k,null);return true;}
+    if(cur!==undefined&&MERGEC[c]){
+      var nm='«'+recName(c,row.data)+'»',mg=null;if(BASE[k])try{mg=merge3(JSON.parse(BASE[k]),cur,row.data);}catch(e){mg=null;}
+      SYNCED[k]=rh;setBase(k,JSON.stringify(row.data));
+      if(mg&&validRow({collection:c,id:id,data:mg.v})){if(hs(canon(mg.v))===rh)setBase(k,null);setLocal(c,id,mg.v);queue();try{conMsg('Un coleg a modificat și el '+nm+'.',mg.con);}catch(e){}return true;}
+      try{toast('⚠️ Un coleg a modificat și el '+nm+'. A rămas varianta ta; verifică.',true);}catch(e){}queue();
+    }
     return false; /* modificat și local: rămâne varianta locală și pleacă la următoarea trimitere */
   }
-  function persist(){try{localStorage.setItem(SYNCK,JSON.stringify(SYNCED));localStorage.setItem(PULLK,lastPull||'');}catch(e){}}
-  function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S));return true;}catch(e){return false;}}
+  function persist(){try{localStorage.setItem(SYNCK,JSON.stringify(SYNCED));localStorage.setItem(PULLK,lastPull||'');}catch(e){}saveBase();}
+  function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S));return true;}catch(e){if(Object.keys(BASE).length){BASE={};try{localStorage.removeItem(BASEK);localStorage.setItem(KEY,JSON.stringify(S));return true;}catch(x){}}return false;}}
 
   /* ---- descarcă modificările ---- */
   async function pull(wholesale){
@@ -2663,25 +2809,31 @@ var CLOUD=(function(){
   }
 
   /* ---- trimite modificările locale (prin funcția esd_push: rând cu rând, serverul verifică drepturile) ---- */
-  async function push(){
+  function diff(){
+    var m=localMap(),rows=[];
+    Object.keys(m).forEach(function(k){
+      var c=k.split('|')[0];if(SERVER_ONLY[c])return;
+      var h=hs(canon(m[k]));
+      if(SYNCED[k]!==h)rows.push({collection:c,id:k.slice(c.length+1),data:m[k],deleted:false});
+    });
+    var dels=0,nS=0;
+    Object.keys(SYNCED).forEach(function(k){
+      var c=k.split('|')[0];if(SERVER_ONLY[c])return;nS++;
+      if(k in m)return;
+      if(INSERT_ONLY[c]){delete SYNCED[k];return;} /* jurnalul se păstrează pe server; local se ține doar ce e recent */
+      dels++;rows.push({collection:c,id:k.slice(c.length+1),data:{},deleted:true});
+    });
+    return {rows:rows,dels:dels,nS:nS};
+  }
+  async function push(fresh){
+    fresh=fresh===true;
     if(!ready||!sb)return;
     var se=sess();if(UI.me&&se&&se.person!==UI.me){setStatus('login');return;}
     if(busy){again=true;return;}
     busy=true;
     try{
-      var m=localMap(),rows=[],hmap={};
-      Object.keys(m).forEach(function(k){
-        var c=k.split('|')[0];if(SERVER_ONLY[c])return;
-        var h=hs(canon(m[k]));hmap[k]=h;
-        if(SYNCED[k]!==h)rows.push({collection:c,id:k.slice(c.length+1),data:m[k],deleted:false});
-      });
-      var dels=0,nS=0;
-      Object.keys(SYNCED).forEach(function(k){
-        var c=k.split('|')[0];if(SERVER_ONLY[c])return;nS++;
-        if(k in m)return;
-        if(INSERT_ONLY[c]){delete SYNCED[k];return;} /* jurnalul se păstrează pe server; local se ține doar ce e recent */
-        dels++;rows.push({collection:c,id:k.slice(c.length+1),data:{},deleted:true});
-      });
+      var D=diff();if(D.rows.length&&!fresh){await pull(false);D=diff();} /* v0.29: întâi se iau noutățile, ca să nu se scrie peste ele */
+      var rows=D.rows,dels=D.dels,nS=D.nS;
       /* protecție: aplicația nu șterge niciodată zeci de înregistrări deodată; dacă pare că da, datele locale sunt stricate
          și se reiau de la echipă, în loc să fie șterse datele tuturor */
       if(dels>20&&dels>nS*0.2){
@@ -2693,10 +2845,12 @@ var CLOUD=(function(){
       var fails=[];
       for(var i=0;i<rows.length;i+=100){
         var part=rows.slice(i,i+100);
+        FLY={};part.forEach(function(x){if(!x.deleted)FLY[x.collection+'|'+x.id]={h:hs(canon(x.data)),j:JSON.stringify(x.data)};});
         var r=await sb.rpc('esd_push',{p_rows:part});
         if(r.error)throw r.error;
         var bad={};((r.data&&r.data.fails)||[]).forEach(function(f){bad[f.k]=f;fails.push(f);});
-        part.forEach(function(x){var k=x.collection+'|'+x.id;if(bad[k])return;if(x.deleted)delete SYNCED[k];else SYNCED[k]=hmap[k];});
+        part.forEach(function(x){var k=x.collection+'|'+x.id;if(bad[k])return;if(x.deleted){delete SYNCED[k];setBase(k,null);return;}SYNCED[k]=FLY[k].h;var now=localGet(x.collection,x.id);setBase(k,now!==undefined&&MERGEC[x.collection]&&hs(canon(now))!==FLY[k].h?FLY[k].j:null);});
+        FLY={};
       }
       if(fails.length)await revert(fails);
       if(rows.length)persist();
@@ -2704,7 +2858,7 @@ var CLOUD=(function(){
     }catch(e){
       lastErr=String((e&&e.message)||e);setStatus('err');clearTimeout(retryT);retryT=setTimeout(function(){reconcile();},8000);
     }finally{
-      busy=false;if(again){again=false;queue();}
+      FLY={};busy=false;if(again){again=false;queue();}
     }
   }
   /* ce a refuzat serverul revine la varianta de pe server, ca să nu rămână pe telefon ceva ce ceilalți nu văd */
@@ -2713,7 +2867,7 @@ var CLOUD=(function(){
       var k=fails[i].k,c=k.split('|')[0],id=k.slice(c.length+1);
       var q=await sb.from('records').select('*').eq('collection',c).eq('id',id).maybeSingle();
       if(q.error)continue;
-      var row=q.data;
+      var row=q.data;setBase(k,null);
       if(row&&!row.deleted&&validRow(row)){setLocal(c,id,row.data);SYNCED[k]=hs(canon(row.data));}
       else{delLocal(c,id);delete SYNCED[k];}
     }
@@ -2726,7 +2880,7 @@ var CLOUD=(function(){
   async function reconcile(){
     if(!ready||!sb||reconciling)return;
     reconciling=true;
-    try{await pull(false);await push();}
+    try{await pull(false);await push(true);}
     catch(e){lastErr=String((e&&e.message)||e);setStatus('off');clearTimeout(retryT);retryT=setTimeout(function(){var c=ls(CODEK);if(c)connect(c);},12000);}
     finally{reconciling=false;}
   }
@@ -2791,8 +2945,8 @@ var CLOUD=(function(){
     ready=false;clearTimeout(pushT);clearTimeout(retryT);
     try{if(ch&&sb)sb.removeChannel(ch);}catch(e){}
     try{if(sb)sb.auth.signOut();}catch(e){}
-    try{[CODEK,SYNCK,PULLK,KEY,SESSK,PEOPLEK,OFFK,'esd-auth'].forEach(function(k){localStorage.removeItem(k);});}catch(e){}
-    ch=null;SYNCED={};lastPull='';hideBox();
+    try{[CODEK,SYNCK,PULLK,KEY,SESSK,PEOPLEK,OFFK,BASEK,'esd-auth'].forEach(function(k){localStorage.removeItem(k);});}catch(e){}
+    ch=null;SYNCED={};BASE={};lastPull='';hideBox();
     if(T){setStatus('local');return;}
     location.reload();
   }
@@ -2834,6 +2988,9 @@ var CLOUD=(function(){
     try{if(ready)await push();}catch(e){}
     ready=false;try{if(ch&&sb)sb.removeChannel(ch);}catch(e){}ch=null;lss(SESSK,null);actor=null;setStatus('login');
     quiet=true;try{if(sb)await sb.auth.signOut({scope:'local'});}catch(e){}quiet=false;
+    /* v0.29: plățile nu rămân pe telefon după delogare; dacă ceva nu a apucat să plece la server, se păstrează până la următoarea intrare */
+    try{var L=S.payments||[],sy=Object.keys(SYNCED).filter(function(k){return k.indexOf('payments|')===0;});
+      if(linked()&&!UI.me&&L.every(function(p){return SYNCED['payments|'+p.id]===hs(canon(p));})&&sy.every(function(k){return idx('payments',k.slice(9))>=0;})){sy.forEach(function(k){delete SYNCED[k];});S.payments=[];if(LAST)LAST.payments={};saveLocal();persist();}}catch(e){}
   }
   /* sesiunea e verificată la server: dacă parola a fost schimbată sau contul oprit, serverul a închis-o */
   var lastVerify=0;
@@ -2900,7 +3057,7 @@ var CLOUD=(function(){
         if(st==='SUBSCRIBED'){reconcile();}
         else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){if(ready&&status==='ok')setStatus('off');}
       });
-      await push();
+      await push(true);
       if(status!=='err')setStatus('ok');
       hideBox();
     }catch(e){
@@ -2972,7 +3129,7 @@ var CLOUD=(function(){
     /* plasă de siguranță: chiar dacă legătura live cade, datele se aliniază la fiecare 25 de secunde */
     setInterval(function(){if(!document.hidden){reconcile();verify(false);}},T?T.poll||600000:25000);
   }
-  return {start:start,signout:signout,verify:verify,adminTeamCode:adminTeamCode,pushKey:pushKey,pushSub:pushSub,queue:queue,push:push,pull:pull,reconcile:reconcile,connect:connect,login:login,people:people,open:function(){showGate('');},pill:pill,dot:dot,banner:banner,linked:linked,validRow:validRow,applyRow:applyRow,
+  return {start:start,signout:signout,verify:verify,adminTeamCode:adminTeamCode,pushKey:pushKey,pushSub:pushSub,queue:queue,noteBase:noteBase,saveLocal:saveLocal,push:push,pull:pull,reconcile:reconcile,connect:connect,login:login,people:people,open:function(){showGate('');},pill:pill,dot:dot,banner:banner,linked:linked,validRow:validRow,applyRow:applyRow,
     adminCreate:function(pid,role,pw){return admin('esd_admin_create',{p_person:pid,p_role:role,p_secret:secret(pw)});},
     adminPassword:function(acc,pw){return admin('esd_admin_password',{p_account:acc,p_secret:secret(pw)});},
     adminEnable:function(acc,on){return admin('esd_admin_enable',{p_account:acc,p_on:on});},
@@ -2988,7 +3145,7 @@ setTimeout(function(){try{if(UI.me&&CLOUD.ready)pushSync();}catch(e){}},8000);
   window.addEventListener('hashchange',function(){chk();nt();});chk();nt();
   try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',function(ev){if(ev.data&&ev.data.esd==='notif'&&UI.profile)A.go('more','notif');});}catch(e){}
   var r0=render;render=function(){r0();if(UI.profile&&UI.pendingCode){var c=UI.pendingCode;UI.pendingCode='';setTimeout(function(){A.openCode(c);},0);}};})();
-if(!window.__ESD_DEV){window.__esd={UI:{get profile(){return UI.profile;}}};}else window.__esd={toLogin:function(){keepClear();UI.profile=null;UI.me=null;closeModal();render();},keepGet:function(){return keepGet();},restore:function(){return restoreLogin();},cloud:CLOUD,myNotifs:function(){return myNotifs();},codeOf:codeOf,QR:QR,save:function(){save();},shortages:shortages,reload:function(){load();LAST=snap();render();},get state(){return S;},avail:avail,seed:seed,UI:UI,as:function(pid,role){UI.me=pid;UI.profile=role;UI.tab='inv';UI.more='';LAST=snap();render();},sha:sha256,blockers:blockers};
+if(!window.__ESD_DEV){window.__esd={UI:{get profile(){return UI.profile;}}};}else window.__esd={toLogin:function(){keepClear();UI.profile=null;UI.me=null;closeModal();render();},keepGet:function(){return keepGet();},restore:function(){return restoreLogin();},cloud:CLOUD,myNotifs:function(){return myNotifs();},codeOf:codeOf,QR:QR,save:function(){save();},shortages:shortages,reload:function(){load();LAST=snap();render();},get state(){return S;},avail:avail,seed:seed,UI:UI,as:function(pid,role){UI.me=pid;UI.profile=role;UI.tab='inv';UI.more='';LAST=snap();render();},sha:sha256,blockers:blockers,merge3:merge3,reserved:reserved};
 })();
 </script>
 <script>
